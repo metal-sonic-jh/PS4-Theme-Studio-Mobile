@@ -1,0 +1,12 @@
+#include "pfs_inner_theme_validator.h"
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <vector>
+namespace fs = std::filesystem;
+static uint32_t u32(const std::vector<uint8_t>& b,size_t o){return uint32_t(b.at(o))|uint32_t(b.at(o+1))<<8|uint32_t(b.at(o+2))<<16|uint32_t(b.at(o+3))<<24;}
+int main(int argc,char**argv){if(argc!=3){std::cerr<<"usage: validator INNER_PFS THEME_ROOT\n";return 2;}auto r=themepkg::pfs::validate_inner_theme_pfs_against_project(argv[1],argv[2]);if(!r.valid){std::cerr<<"FAIL "<<r.error<<"\nRESULT=FAIL\n";return 1;}std::cout<<"PASS inner PFS superblock and inode table\nPASS superroot, uroot and directory traversal\nPASS flat_path_table hashes and inode mappings\nPASS file extents and data bounds\nPASS project inventory matches inner PFS\nPASS extracted file payloads match project sources\nPASS mandatory static theme resources\nINODES="<<r.inode_count<<"\nDIRECTORIES="<<r.directory_count<<"\nFILES="<<r.file_count<<"\nFPT_ENTRIES="<<r.flat_path_entries<<"\nEXTRACTED_BYTES="<<r.extracted_bytes<<"\nCOMPARED_BYTES="<<r.compared_bytes<<"\n";
+ const char* home=std::getenv("HOME");if(!home||!*home){std::cerr<<"FAIL HOME is not set; cannot run mutation test\n";return 1;}fs::path temp=fs::path(home)/"q13_mutated_inner_theme.pfs";try{std::ifstream in(argv[1],std::ios::binary);std::vector<uint8_t>b((std::istreambuf_iterator<char>(in)),{});if(!in.eof()&&in.fail())throw std::runtime_error("cannot read mutation source");if(b.size()<0x20000)throw std::runtime_error("inner PFS too small for mutation test");uint32_t fpt_inode_block=u32(b,0x10000+0xA8+0x64);if(fpt_inode_block==0||uint64_t(fpt_inode_block)*0x10000>=b.size())throw std::runtime_error("invalid FPT block in mutation test");b[static_cast<size_t>(fpt_inode_block)*0x10000]^=0x01;std::ofstream out(temp,std::ios::binary|std::ios::trunc);out.write(reinterpret_cast<const char*>(b.data()),static_cast<std::streamsize>(b.size()));out.close();if(!out)throw std::runtime_error("cannot write mutated PFS");auto bad=themepkg::pfs::validate_inner_theme_pfs_against_project(temp.string(),argv[2]);std::error_code ec;fs::remove(temp,ec);if(bad.valid)throw std::runtime_error("validator accepted mutated flat_path_table");std::cout<<"PASS flat_path_table tamper detection\nRESULT=PASS\n";return 0;}catch(const std::exception&e){std::error_code ec;fs::remove(temp,ec);std::cerr<<"FAIL mutation test: "<<e.what()<<"\nRESULT=FAIL\n";return 1;}}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#58D6FF</item>
+        <item name="android:navigationBarColor">#080916</item>
+        <item name="android:statusBarColor">#080916</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="ThemeStudioDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#58D6FF</item>
+        <item name="android:colorBackground">#151A30</item>
+        <item name="android:windowBackground">@drawable/theme_studio_dialog_background</item>
+        <item name="android:textColorPrimary">#F3F6FF</item>
+        <item name="android:textColorSecondary">#9AA8C7</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+    <style name="ThemeStudioPopup" parent="android:style/Theme.Material">
+        <item name="android:colorAccent">#58D6FF</item>
+        <item name="android:popupBackground">#171A2B</item>
+        <item name="android:textColorPrimary">#F4F6FF</item>
+    </style>
+</resources>

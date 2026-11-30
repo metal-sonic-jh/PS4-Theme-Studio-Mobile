@@ -1,0 +1,15 @@
+PS4 Theme Studio Mobile 0.3.2 — VAGp/HEVAG + UI Stage 4
+
+Separación de audio (no intercambiar):
+  KVAG / IMA SSI      -> música de los temas -> VAG Files/VAG Music Theme/
+  VAGp v2.1 / HEVAG   -> sonidos de navegación -> VAG Files/VAG Navigation/
+  ATRAC9              -> formato musical final -> libthemeaudio.so (sin cambios)
+
+El parche no incluye bibliotecas host .so. libthemevag.so se reconstruye para
+ARM64 desde el NDK de CoGo mediante la tarea Gradle buildThemeVagNative.
+
+Aplicar solo sobre una copia del proyecto 0.3.2 CURRENT(1), sin reemplazar
+el proyecto estable ni el APK instalado.
+
+Pruebas host: bash tests/run_vag_encoder_selftests.sh
+Pendiente en el teléfono: NDK/Gradle/APK/MediaCodec/JNI y prueba PS4 real.

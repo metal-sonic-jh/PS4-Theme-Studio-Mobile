@@ -1,0 +1,16 @@
+PASS: ruta Download/Themes Files/<nombre>
+PASS: estructura sce_sys/sound/texture y theme.xml
+PASS: manifest JSON se guarda y se vuelve a leer
+PASS: archivo importado persiste dentro del proyecto
+PASS: GP4 y param.sfo no se crean como archivos falsos
+PASS: nombres inseguros rechazados
+PASS: sin permiso INTERNET; permiso especial declarado
+NOTE: host-side schema checks only; Android runtime is not tested
+PASS: menú desplegable contiene Temas y Crear
+PASS: botón Especificar por proyecto
+PASS: ajustes de paleta, colores personalizados e imagen de fondo
+PASS: imagen de fondo se copia a Themes Files/.app-settings
+PASS: ruta Download/Themes Files conservada
+PASS: GP4/ y param.sfo siguen sin falsificarse
+PASS: manifiesto sin permiso INTERNET
+NOTE: static source checks only; compile and device UI tests still required

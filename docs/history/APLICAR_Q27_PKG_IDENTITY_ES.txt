@@ -1,0 +1,59 @@
+PS4 THEME STUDIO MOBILE 0.3.2 — PARCHE Q27
+Corrección de identidad del PKG / Content ID
+
+ANTES DE EMPEZAR
+1. Cierra la app y crea una copia de seguridad de la carpeta completa del proyecto.
+2. Este parche se aplica sobre PS4_Theme_Studio_Mobile_0.3.2_AUDIO_CONVERTER_ALPHA.
+3. No reemplaza ni modifica el conversor de audio.
+
+COMANDOS EN ANDROIDIDE / TERMUX
+
+PROJECT="/storage/emulated/0/Download/PS4_Theme_Studio_Mobile_0.3.2_AUDIO_CONVERTER_ALPHA"
+cp -a "$PROJECT" "${PROJECT}_BACKUP_Q27"
+
+# Copia el ZIP del parche a Download y descomprímelo sobre el proyecto:
+unzip -o "/storage/emulated/0/Download/PS4_Theme_Studio_Q27_PKG_IDENTITY_PATCH.zip" -d "$PROJECT"
+
+cd "$PROJECT"
+chmod 755 gradlew tests/build_themepkg_q27_android.sh tests/run_pkg_sfo_identity_reader_selftest.sh
+
+# NDK AndroidIDE conocido por el proyecto:
+export ANDROID_HOME="/data/data/com.itsaky.androidide/files/home/android-sdk"
+export NDK="$ANDROID_HOME/cotgx_ultimate_ndk/cotgx-ndk"
+export SYS="$NDK/sysroot"
+export CXX="$NDK/bin/clang++"
+export TARGET="aarch64-unknown-linux-android24"
+
+# Prueba unitaria del lector de identidad:
+bash tests/run_pkg_sfo_identity_reader_selftest.sh
+
+# Construye libthemepkg.so Q27 (ABI 6) y después la APK.
+bash tests/build_themepkg_q27_android.sh
+./gradlew assembleDebug
+
+La tarea Gradle buildThemePkgNativeQ27 también está conectada a preBuild, por lo
+que assembleDebug vuelve a compilar la biblioteca PKG antes de empaquetar la APK.
+La librería libthemeaudio.so permanece separada y sin cambios.
+
+DESPUÉS DE INSTALAR LA APK Q27
+1. Abre «Tema de prueba numero 2» en la app.
+2. Entra en «Editar ID y nombre del creador» y confirma Title ID y Content ID.
+3. Guarda. La app vuelve a generar sce_sys/param.sfo con los valores del proyecto.
+4. Ejecuta las etapas de PFS y generación PKG desde la app.
+5. No uses el candidato de prueba antiguo que contiene el ID fijo de Metal Sonic.
+
+AUDITORÍA OPCIONAL DEL PROYECTO REAL
+El test run_pkg_real_theme_project_pipeline_test.sh ahora lee CONTENT_ID desde
+sce_sys/param.sfo cuando CONTENT_ID no está definido. Ya no usa el ID de Metal
+Sonic como fallback. Define THEME_ROOT y OUTER_PFS con las rutas del tema real.
+No definas CONTENT_ID/PASSCODE para la prueba normal; la prueba toma el Content ID
+del PARAM.SFO del proyecto y usa un passcode de prueba interno únicamente para
+la canalización de test.
+
+ALCANCE / LIMITACIONES
+- Q27 valida que CONTENT_ID de PARAM.SFO sea idéntico al utilizado para construir
+  el PKG y que el Title ID coincida con el fragmento integrado del Content ID.
+- El candidato continúa siendo un flujo debug/test. No genera una firma retail
+  oficial de Sony ni garantiza instalación en una consola sin el entorno de prueba.
+- La compilación final de Android ARM64 debe ejecutarse en AndroidIDE usando el
+  NDK indicado. El ZIP de fuente no contiene una libthemepkg.so ABI 6 precompilada.

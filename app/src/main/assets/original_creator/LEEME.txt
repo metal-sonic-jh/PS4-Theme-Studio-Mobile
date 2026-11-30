@@ -1,0 +1,9 @@
+Imágenes rescatadas de PS4 Theme Creator v1.3
+
+01_iconos_funcion_128: 20 iconos de 128x128 (dos listas de 10: imageList1 e imageList2), los de las funciones del menú de la PS4.
+02_iconos_menu_100: 10 iconos de 100x100 con transparencia (imageList3).
+03_imagenes_con_nombre_original: 34 imágenes de la interfaz con el nombre del control del que salen (fondos azules 1920x1080, PS Plus, Store, trofeos, amigos, mensajes...).
+04_icono_ventana: el icono de la aplicación en 6 tamaños (16 a 256).
+hoja_iconos.png y hoja_imagenes_app.png: hojas para verlo todo de un vistazo.
+
+Las ~7000 imágenes de la interfaz DevExpress (iconos y texturas de botones) siguen en extraccion_ps4_theme_creator.zip, carpetas png y bmp.

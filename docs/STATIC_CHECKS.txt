@@ -1,0 +1,6 @@
+PS4 Theme Studio Mobile 0.2.5
+
+Verificador actual: python tools/verify_0_2_5.py
+Los archivos verify_0_2_1.py, verify_0_2_3.py y verify_0_2_4.py se conservan como accesos de compatibilidad y ejecutan la suite actual.
+
+Estos chequeos validan texto fuente, archivos y rutas; no sustituyen una compilación Android ni una prueba en PS4.
