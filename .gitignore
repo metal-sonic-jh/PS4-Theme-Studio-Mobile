@@ -18,3 +18,4 @@ Thumbs.db
 
 # Datos de referencia criptográfica excluidos
 /ref/
+.nomedia
