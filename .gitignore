@@ -18,4 +18,18 @@ Thumbs.db
 
 # Datos de referencia criptográfica excluidos
 /ref/
+
+# Local Android media-scan marker may contain a private device path
 .nomedia
+
+# Kotlin
+.kotlin/
+**/.kotlin/
+
+# Paquetes Android compilados
+*.apk
+*.aab
+
+# Claves de firma privadas
+*.jks
+*.keystore

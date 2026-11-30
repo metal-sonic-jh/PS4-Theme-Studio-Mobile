@@ -1,21 +1,56 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-NDK="${NDK:-${ANDROID_NDK_HOME:-${ANDROID_HOME:-}/ndk-bundle}}"
-if [[ ! -d "$NDK" && -n "${ANDROID_HOME:-}" && -d "$ANDROID_HOME/cotgx_ultimate_ndk/cotgx-ndk" ]]; then
-  NDK="$ANDROID_HOME/cotgx_ultimate_ndk/cotgx-ndk"
+# Accept an explicit NDK first, then standard Android SDK side-by-side NDKs,
+# AndroidIDE's bundled NDK, and the older COTGX layout.
+NDK="${NDK:-${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}}"
+if [[ -z "$NDK" || ! -d "$NDK" ]]; then
+  NDK=""
+  for candidate in \
+      "${ANDROID_HOME:-}"/ndk/* \
+      "${ANDROID_SDK_ROOT:-}"/ndk/* \
+      "${HOME:-}"/android-sdk/ndk/* \
+      "${ANDROID_HOME:-}"/ndk-bundle \
+      "${ANDROID_HOME:-}"/cotgx_ultimate_ndk/cotgx-ndk; do
+    if [[ -d "$candidate" ]]; then NDK="$candidate"; fi
+  done
 fi
-if [[ ! -d "$NDK" ]]; then
-  echo "ERROR: define NDK=/ruta/al/NDK (o ANDROID_HOME/cotgx_ultimate_ndk/cotgx-ndk)." >&2
+if [[ -z "$NDK" || ! -d "$NDK" ]]; then
+  echo "ERROR: No se encontró el NDK. Define NDK=/ruta/al/NDK o ANDROID_NDK_HOME." >&2
   exit 2
 fi
-SYS="${SYS:-$NDK/sysroot}"
-CXX="${CXX:-$NDK/bin/clang++}"
+
+# COTGX exposes clang++ at NDK/bin; official NDKs keep it under toolchains/llvm.
+CXX="${CXX:-}"
+if [[ -z "$CXX" ]]; then
+  if [[ -x "$NDK/bin/clang++" ]]; then
+    CXX="$NDK/bin/clang++"
+  else
+    for candidate in \
+        "$NDK/toolchains/llvm/prebuilt/linux-aarch64/bin/clang++" \
+        "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++"; do
+      if [[ -x "$candidate" ]]; then CXX="$candidate"; break; fi
+    done
+  fi
+fi
+if [[ -z "$CXX" || ! -x "$CXX" ]]; then
+  echo "ERROR: no se encontró clang++ ejecutable dentro del NDK: $NDK" >&2
+  exit 2
+fi
+
+SYS="${SYS:-}"
+if [[ -z "$SYS" ]]; then
+  if [[ -d "$NDK/sysroot" ]]; then
+    SYS="$NDK/sysroot"
+  else
+    SYS="$(cd "$(dirname "$CXX")/../sysroot" 2>/dev/null && pwd)"
+  fi
+fi
+if [[ ! -d "$SYS" ]]; then
+  echo "ERROR: no se encontró el sysroot del NDK: $SYS" >&2
+  exit 2
+fi
 TARGET="${TARGET:-aarch64-unknown-linux-android24}"
-if [[ ! -x "$CXX" || ! -d "$SYS" ]]; then
-  echo "ERROR: no se encontró clang++ o sysroot en el NDK indicado." >&2
-  exit 2
-fi
 if [[ ! -f "$SYS/usr/include/c++/v1/cstddef" ]]; then
   echo "ERROR: libc++ cstddef no se encontró en $SYS/usr/include/c++/v1." >&2
   exit 2

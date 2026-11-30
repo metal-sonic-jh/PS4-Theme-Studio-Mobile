@@ -12,6 +12,7 @@ SRC="$ROOT/app/src/main/cpp/pkg_engine"
 "$CXX" "${ARGS[@]}" -I"$SRC" \
   "$ROOT/tests/pkg_project_payloads_selftest.cpp" \
   "$SRC/pkg_project_payloads.cpp" "$SRC/pkg_project_source.cpp" \
+  "$SRC/theme_semantic_validator.cpp" \
   -o "$OUT_DIR/pkg_project_payloads_stage4_2p_test"
 chmod 700 "$OUT_DIR/pkg_project_payloads_stage4_2p_test"
 if [[ -n "$SYS" ]]; then

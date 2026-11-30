@@ -11,13 +11,15 @@ PS4 Theme Studio Mobile brings together a theme editor, project management, visu
 - Generate the PS4 theme directory structure and PKG package on Android.
 - Audio tools with separate profiles: KVAG for music and VAGp for navigation sounds; ATRAC9 conversion is available through its corresponding engine.
 - In-app theme preview.
+- Manual refresh controls for the theme list and the KVAG/VAGp audio libraries after folders are changed outside the app.
+- The home library lists editable projects with a valid PS4 Theme Studio Mobile `project.json`; a theme folder extracted from a PKG is not automatically imported as an editable project.
 - Localized interface and local workflow; no web service is required to create a project.
 
 ## Project status and scope
 
 Project version: **1.00** (`versionCode` 16). The current scope is **static themes**. Research into dynamic themes, video, GIFs and cinematic overlays is paused; these are not advertised as available features.
 
-Version 1.00 was successfully built and verified in AndroidIDE using an ARM64 NDK. SDK, NDK, Clang compiler and sysroot paths vary by device and host operating system; see [BUILDING_EN.md](BUILDING_EN.md) for instructions on locating and configuring them. The presence of a PKG-generation engine does not imply official Sony certification. Test generated packages in a compatible environment and keep backups.
+The base 1.00 build was successfully verified in AndroidIDE using an ARM64 NDK. This source revision adds library refresh controls and completes interface translations; its APK must be rebuilt and tested before distribution. SDK, NDK, Clang compiler and sysroot paths vary by device and host operating system; see [BUILDING_EN.md](BUILDING_EN.md) for instructions on locating and configuring them. The presence of a PKG-generation engine does not imply official Sony certification. Test generated packages in a compatible environment and keep backups.
 
 ## Build
 
@@ -54,7 +56,6 @@ No single license is declared for every file in this repository because it conta
 - `audio-engine/` — source code, notices and validation for the ATRAC9/KVAG encoder.
 - `tests/` — tests and native build scripts.
 - `tools/` — project validation tools.
-- `ref/` — binary reference fixtures used for format validation.
 - `docs/` — technical documentation and development history.
 
 ---

@@ -358,7 +358,22 @@
       "El audio no coincide con el formato requerido.": "The audio does not match the required format.",
       "Escaneando archivos compatibles...": "Scanning for compatible audio files…",
       "Detener muestra": "Stop preview",
-      "Vista previa detenida": "Preview stopped"
+      "Vista previa detenida": "Preview stopped",
+      "▶  Escuchar muestra": "▶  Play sample",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Decoding MP3 to PCM16 and encoding KVAG/IMA SSI at 44.1 kHz stereo. Do not close the app.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Decoding KVAG and encoding ATRAC9. Do not close the app.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Could not prepare Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Could not delete the file.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Could not prepare Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Could not create Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Could not create the external GP4 Theme Files folder.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Cannot generate the PKG: generate PARAM.SFO first.",
+      "No se pudo preparar el espacio temporal de compilación.": "Could not prepare the temporary build workspace.",
+      "No se pudo generar el PKG.": "Could not generate the PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Could not safeguard the file before removing it.",
+      "No se pudo eliminar el tema completo.": "Could not delete the complete theme.",
+      "↻  Recargar temas": "↻  Reload themes",
+      "↻  Recargar archivos": "↻  Reload files"
     },
     "pt": {
       "Configuración": "Configurações",
@@ -377,7 +392,7 @@
       "Tu galería está vacía": "Sua galeria está vazia",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "Crie seu primeiro tema estático ou prepare arquivos de áudio para seus temas.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "CRIADOR MÓVEL · TEMAS ESTÁTICOS",
-      "Tu menú PS4,\ntu estilo.": "Seu menu do PS4,\nseu estilo.",
+      "Tu menú PS4,\ntu estilo.": "Seu menu do PS4,\ndo seu jeito.",
       "Diseña y prepara temas estáticos para tu PS4.": "Crie e prepare temas estáticos para seu PS4.",
       "Biblioteca local": "Biblioteca local",
       "Conceder acceso al almacenamiento": "Conceder acesso ao armazenamento",
@@ -716,7 +731,22 @@
       "El audio no coincide con el formato requerido.": "O áudio não corresponde ao formato exigido.",
       "Escaneando archivos compatibles...": "Verificando arquivos de áudio compatíveis…",
       "Detener muestra": "Parar prévia",
-      "Vista previa detenida": "Prévia interrompida"
+      "Vista previa detenida": "Prévia interrompida",
+      "▶  Escuchar muestra": "▶  Reproduzir amostra",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Decodificando MP3 para PCM16 e codificando KVAG/IMA SSI em estéreo a 44,1 kHz. Não feche o aplicativo.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Decodificando KVAG e codificando ATRAC9. Não feche o aplicativo.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Não foi possível preparar Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Não foi possível excluir o arquivo.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Não foi possível preparar Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Não foi possível criar Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Não foi possível criar a pasta externa GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Não é possível gerar o PKG: gere primeiro o PARAM.SFO.",
+      "No se pudo preparar el espacio temporal de compilación.": "Não foi possível preparar o espaço temporário de compilação.",
+      "No se pudo generar el PKG.": "Não foi possível gerar o PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Não foi possível proteger o arquivo antes de removê-lo.",
+      "No se pudo eliminar el tema completo.": "Não foi possível excluir o tema inteiro.",
+      "↻  Recargar temas": "↻  Recarregar temas",
+      "↻  Recargar archivos": "↻  Recarregar arquivos"
     },
     "fr": {
       "Configuración": "Paramètres",
@@ -735,7 +765,7 @@
       "Tu galería está vacía": "Votre galerie est vide",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "Créez votre premier thème statique ou préparez des fichiers audio pour vos thèmes.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "CRÉATEUR MOBILE · THÈMES STATIQUES",
-      "Tu menú PS4,\ntu estilo.": "Votre menu PS4,\nvotre style.",
+      "Tu menú PS4,\ntu estilo.": "Votre menu PS4,\nà votre image.",
       "Diseña y prepara temas estáticos para tu PS4.": "Concevez et préparez des thèmes statiques pour votre PS4.",
       "Biblioteca local": "Bibliothèque locale",
       "Conceder acceso al almacenamiento": "Autoriser l’accès au stockage",
@@ -1074,7 +1104,22 @@
       "El audio no coincide con el formato requerido.": "Le fichier audio ne correspond pas au format requis.",
       "Escaneando archivos compatibles...": "Recherche des fichiers audio compatibles…",
       "Detener muestra": "Arrêter l’aperçu",
-      "Vista previa detenida": "Aperçu arrêté"
+      "Vista previa detenida": "Aperçu arrêté",
+      "▶  Escuchar muestra": "▶  Écouter un aperçu",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Décodage du MP3 en PCM16 et encodage KVAG/IMA SSI en stéréo à 44,1 kHz. Ne fermez pas l’application.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Décodage du KVAG et encodage ATRAC9. Ne fermez pas l’application.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Impossible de préparer Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Impossible de supprimer le fichier.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Impossible de préparer Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Impossible de créer Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Impossible de créer le dossier externe GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Impossible de générer le PKG : générez d’abord PARAM.SFO.",
+      "No se pudo preparar el espacio temporal de compilación.": "Impossible de préparer l’espace temporaire de compilation.",
+      "No se pudo generar el PKG.": "Impossible de générer le PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Impossible de sécuriser le fichier avant sa suppression.",
+      "No se pudo eliminar el tema completo.": "Impossible de supprimer entièrement le thème.",
+      "↻  Recargar temas": "↻  Actualiser les thèmes",
+      "↻  Recargar archivos": "↻  Actualiser les fichiers"
     },
     "de": {
       "Configuración": "Einstellungen",
@@ -1432,7 +1477,22 @@
       "El audio no coincide con el formato requerido.": "Das Audio entspricht nicht dem erforderlichen Format.",
       "Escaneando archivos compatibles...": "Suche nach kompatiblen Audiodateien…",
       "Detener muestra": "Vorschau stoppen",
-      "Vista previa detenida": "Vorschau gestoppt"
+      "Vista previa detenida": "Vorschau gestoppt",
+      "▶  Escuchar muestra": "▶  Vorschau abspielen",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "MP3 wird zu PCM16 dekodiert und KVAG/IMA SSI in 44,1-kHz-Stereo codiert. Schließe die App nicht.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "KVAG wird dekodiert und ATRAC9 codiert. Schließe die App nicht.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Theme Studio Files/VAG Files/VAG Music Theme/ konnte nicht vorbereitet werden.",
+      "No se pudo eliminar el archivo.": "Die Datei konnte nicht gelöscht werden.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Theme Studio Files/VAG Files/VAG Navigation/ konnte nicht vorbereitet werden.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Download/Theme Studio Files/theme files/ konnte nicht erstellt werden.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Der externe Ordner GP4 Theme Files konnte nicht erstellt werden.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Das PKG kann nicht erstellt werden: Erzeuge zuerst PARAM.SFO.",
+      "No se pudo preparar el espacio temporal de compilación.": "Der temporäre Build-Arbeitsbereich konnte nicht vorbereitet werden.",
+      "No se pudo generar el PKG.": "Das PKG konnte nicht erstellt werden.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Die Datei konnte vor dem Entfernen nicht gesichert werden.",
+      "No se pudo eliminar el tema completo.": "Das Thema konnte nicht vollständig gelöscht werden.",
+      "↻  Recargar temas": "↻  Themes neu laden",
+      "↻  Recargar archivos": "↻  Dateien neu laden"
     },
     "it": {
       "Configuración": "Impostazioni",
@@ -1451,7 +1511,7 @@
       "Tu galería está vacía": "La tua galleria è vuota",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "Crea il tuo primo tema statico o prepara i file audio per i tuoi temi.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "CREATORE MOBILE · TEMI STATICI",
-      "Tu menú PS4,\ntu estilo.": "Il menu PS4,\nnel tuo stile.",
+      "Tu menú PS4,\ntu estilo.": "Il menu della tua PS4,\nel tuo stile.",
       "Diseña y prepara temas estáticos para tu PS4.": "Crea e prepara temi statici per la tua PS4.",
       "Biblioteca local": "Libreria locale",
       "Conceder acceso al almacenamiento": "Concedi accesso alla memoria",
@@ -1790,7 +1850,22 @@
       "El audio no coincide con el formato requerido.": "L’audio non corrisponde al formato richiesto.",
       "Escaneando archivos compatibles...": "Ricerca dei file audio compatibili…",
       "Detener muestra": "Interrompi anteprima",
-      "Vista previa detenida": "Anteprima interrotta"
+      "Vista previa detenida": "Anteprima interrotta",
+      "▶  Escuchar muestra": "▶  Ascolta anteprima",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Decodifica MP3 in PCM16 e codifica KVAG/IMA SSI in stereo a 44,1 kHz. Non chiudere l’app.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Decodifica KVAG e codifica ATRAC9. Non chiudere l’app.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Impossibile preparare Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Impossibile eliminare il file.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Impossibile preparare Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Impossibile creare Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Impossibile creare la cartella esterna GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Impossibile generare il PKG: genera prima PARAM.SFO.",
+      "No se pudo preparar el espacio temporal de compilación.": "Impossibile preparare l’area temporanea di compilazione.",
+      "No se pudo generar el PKG.": "Impossibile generare il PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Impossibile proteggere il file prima della rimozione.",
+      "No se pudo eliminar el tema completo.": "Impossibile eliminare completamente il tema.",
+      "↻  Recargar temas": "↻  Ricarica temi",
+      "↻  Recargar archivos": "↻  Ricarica file"
     },
     "ru": {
       "Configuración": "Настройки",
@@ -1809,7 +1884,7 @@
       "Tu galería está vacía": "Ваша галерея пуста",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "Создайте первую статическую тему или подготовьте аудиофайлы для тем.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "МОБИЛЬНЫЙ РЕДАКТОР · СТАТИЧЕСКИЕ ТЕМЫ",
-      "Tu menú PS4,\ntu estilo.": "Твоё меню PS4,\nтвой стиль.",
+      "Tu menú PS4,\ntu estilo.": "Твоё меню PS4 —\nтвой стиль.",
       "Diseña y prepara temas estáticos para tu PS4.": "Создавайте и подготавливайте статические темы для PS4.",
       "Biblioteca local": "Локальная библиотека",
       "Conceder acceso al almacenamiento": "Предоставить доступ к хранилищу",
@@ -2148,7 +2223,22 @@
       "El audio no coincide con el formato requerido.": "Аудиофайл не соответствует требуемому формату.",
       "Escaneando archivos compatibles...": "Поиск совместимых аудиофайлов…",
       "Detener muestra": "Остановить предпросмотр",
-      "Vista previa detenida": "Предпросмотр остановлен"
+      "Vista previa detenida": "Предпросмотр остановлен",
+      "▶  Escuchar muestra": "▶  Прослушать образец",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Декодирование MP3 в PCM16 и кодирование KVAG/IMA SSI в стерео 44,1 кГц. Не закрывайте приложение.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Декодирование KVAG и кодирование ATRAC9. Не закрывайте приложение.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Не удалось подготовить Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Не удалось удалить файл.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Не удалось подготовить Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Не удалось создать Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Не удалось создать внешнюю папку GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "Невозможно создать PKG: сначала создайте PARAM.SFO.",
+      "No se pudo preparar el espacio temporal de compilación.": "Не удалось подготовить временную рабочую папку сборки.",
+      "No se pudo generar el PKG.": "Не удалось создать PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Не удалось защитить файл перед удалением.",
+      "No se pudo eliminar el tema completo.": "Не удалось полностью удалить тему.",
+      "↻  Recargar temas": "↻  Обновить темы",
+      "↻  Recargar archivos": "↻  Обновить файлы"
     },
     "ja": {
       "Configuración": "設定",
@@ -2506,7 +2596,22 @@
       "El audio no coincide con el formato requerido.": "音声が必要な形式と一致しません。",
       "Escaneando archivos compatibles...": "対応する音声ファイルを検索中…",
       "Detener muestra": "プレビューを停止",
-      "Vista previa detenida": "プレビューを停止しました"
+      "Vista previa detenida": "プレビューを停止しました",
+      "▶  Escuchar muestra": "▶  サンプルを再生",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "MP3をPCM16にデコードし、KVAG/IMA SSIを44.1 kHzステレオでエンコードしています。アプリを閉じないでください。",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "KVAGをデコードし、ATRAC9にエンコードしています。アプリを閉じないでください。",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Theme Studio Files/VAG Files/VAG Music Theme/ を準備できませんでした。",
+      "No se pudo eliminar el archivo.": "ファイルを削除できませんでした。",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Theme Studio Files/VAG Files/VAG Navigation/ を準備できませんでした。",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Download/Theme Studio Files/theme files/ を作成できませんでした。",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "外部フォルダー GP4 Theme Files を作成できませんでした。",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "PKGを生成できません。先にPARAM.SFOを生成してください。",
+      "No se pudo preparar el espacio temporal de compilación.": "ビルド用の一時作業領域を準備できませんでした。",
+      "No se pudo generar el PKG.": "PKGを生成できませんでした。",
+      "No se pudo proteger el archivo antes de quitarlo.": "削除する前にファイルを保護できませんでした。",
+      "No se pudo eliminar el tema completo.": "テーマ全体を削除できませんでした。",
+      "↻  Recargar temas": "↻  テーマを再読み込み",
+      "↻  Recargar archivos": "↻  ファイルを再読み込み"
     },
     "ko": {
       "Configuración": "설정",
@@ -2525,7 +2630,7 @@
       "Tu galería está vacía": "갤러리가 비어 있습니다",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "첫 정적 테마를 만들거나 테마용 오디오 파일을 준비하세요.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "모바일 제작 도구 · 정적 테마",
-      "Tu menú PS4,\ntu estilo.": "나만의 스타일로\n꾸미는 PS4 메뉴.",
+      "Tu menú PS4,\ntu estilo.": "나만의 스타일로,\n나만의 PS4 메뉴.",
       "Diseña y prepara temas estáticos para tu PS4.": "PS4용 정적 테마를 디자인하고 준비하세요.",
       "Biblioteca local": "로컬 라이브러리",
       "Conceder acceso al almacenamiento": "저장소 액세스 허용",
@@ -2864,7 +2969,22 @@
       "El audio no coincide con el formato requerido.": "오디오가 필요한 형식과 일치하지 않습니다.",
       "Escaneando archivos compatibles...": "호환되는 오디오 파일 검색 중…",
       "Detener muestra": "미리 듣기 중지",
-      "Vista previa detenida": "미리 듣기를 중지했습니다"
+      "Vista previa detenida": "미리 듣기를 중지했습니다",
+      "▶  Escuchar muestra": "▶  샘플 듣기",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "MP3를 PCM16으로 디코딩하고 KVAG/IMA SSI를 44.1kHz 스테레오로 인코딩합니다. 앱을 종료하지 마세요.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "KVAG를 디코딩하고 ATRAC9로 인코딩합니다. 앱을 종료하지 마세요.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Theme Studio Files/VAG Files/VAG Music Theme/ 폴더를 준비하지 못했습니다.",
+      "No se pudo eliminar el archivo.": "파일을 삭제하지 못했습니다.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Theme Studio Files/VAG Files/VAG Navigation/ 폴더를 준비하지 못했습니다.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Download/Theme Studio Files/theme files/ 폴더를 만들지 못했습니다.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "외부 GP4 Theme Files 폴더를 만들지 못했습니다.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "PKG를 생성할 수 없습니다. 먼저 PARAM.SFO를 생성하세요.",
+      "No se pudo preparar el espacio temporal de compilación.": "빌드 임시 작업 공간을 준비하지 못했습니다.",
+      "No se pudo generar el PKG.": "PKG를 생성하지 못했습니다.",
+      "No se pudo proteger el archivo antes de quitarlo.": "파일을 제거하기 전에 보호하지 못했습니다.",
+      "No se pudo eliminar el tema completo.": "테마 전체를 삭제하지 못했습니다.",
+      "↻  Recargar temas": "↻  테마 새로고침",
+      "↻  Recargar archivos": "↻  파일 새로고침"
     },
     "zh": {
       "Configuración": "设置",
@@ -3222,7 +3342,22 @@
       "El audio no coincide con el formato requerido.": "音频与所需格式不匹配。",
       "Escaneando archivos compatibles...": "正在扫描兼容的音频文件…",
       "Detener muestra": "停止试听",
-      "Vista previa detenida": "试听已停止"
+      "Vista previa detenida": "试听已停止",
+      "▶  Escuchar muestra": "▶  播放试听",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "正在将 MP3 解码为 PCM16，并以 44.1 kHz 立体声编码为 KVAG/IMA SSI。请勿关闭应用。",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "正在解码 KVAG 并编码为 ATRAC9。请勿关闭应用。",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "无法准备 Theme Studio Files/VAG Files/VAG Music Theme/。",
+      "No se pudo eliminar el archivo.": "无法删除文件。",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "无法准备 Theme Studio Files/VAG Files/VAG Navigation/。",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "无法创建 Download/Theme Studio Files/theme files/。",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "无法创建外部 GP4 Theme Files 文件夹。",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "无法生成 PKG：请先生成 PARAM.SFO。",
+      "No se pudo preparar el espacio temporal de compilación.": "无法准备临时构建工作区。",
+      "No se pudo generar el PKG.": "无法生成 PKG。",
+      "No se pudo proteger el archivo antes de quitarlo.": "移除文件前无法创建保护副本。",
+      "No se pudo eliminar el tema completo.": "无法完整删除主题。",
+      "↻  Recargar temas": "↻  重新加载主题",
+      "↻  Recargar archivos": "↻  重新加载文件"
     },
     "ar": {
       "Configuración": "الإعدادات",
@@ -3580,7 +3715,22 @@
       "El audio no coincide con el formato requerido.": "الصوت لا يطابق التنسيق المطلوب.",
       "Escaneando archivos compatibles...": "جارٍ البحث عن ملفات الصوت المتوافقة…",
       "Detener muestra": "إيقاف المعاينة",
-      "Vista previa detenida": "تم إيقاف المعاينة"
+      "Vista previa detenida": "تم إيقاف المعاينة",
+      "▶  Escuchar muestra": "▶  تشغيل عينة",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "جارٍ فك ترميز MP3 إلى PCM16 وترميز KVAG/IMA SSI بصوت ستيريو 44.1 كيلوهرتز. لا تغلق التطبيق.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "جارٍ فك ترميز KVAG وترميز ATRAC9. لا تغلق التطبيق.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "تعذّر تجهيز Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "تعذّر حذف الملف.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "تعذّر تجهيز Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "تعذّر إنشاء Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "تعذّر إنشاء المجلد الخارجي GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "لا يمكن إنشاء PKG: أنشئ PARAM.SFO أولاً.",
+      "No se pudo preparar el espacio temporal de compilación.": "تعذّر تجهيز مساحة العمل المؤقتة للبناء.",
+      "No se pudo generar el PKG.": "تعذّر إنشاء PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "تعذّرت حماية الملف قبل إزالته.",
+      "No se pudo eliminar el tema completo.": "تعذّر حذف السمة بالكامل.",
+      "↻  Recargar temas": "↻  إعادة تحميل السمات",
+      "↻  Recargar archivos": "↻  إعادة تحميل الملفات"
     },
     "id": {
       "Configuración": "Pengaturan",
@@ -3599,7 +3749,7 @@
       "Tu galería está vacía": "Galeri Anda kosong",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "Buat tema statis pertama atau siapkan file audio untuk tema Anda.",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "PEMBUAT SELULER · TEMA STATIS",
-      "Tu menú PS4,\ntu estilo.": "Menu PS4 Anda,\ngaya Anda.",
+      "Tu menú PS4,\ntu estilo.": "Menu PS4 milikmu,\ndengan gayamu.",
       "Diseña y prepara temas estáticos para tu PS4.": "Rancang dan siapkan tema statis untuk PS4 Anda.",
       "Biblioteca local": "Pustaka lokal",
       "Conceder acceso al almacenamiento": "Izinkan akses penyimpanan",
@@ -3938,7 +4088,22 @@
       "El audio no coincide con el formato requerido.": "Audio tidak sesuai dengan format yang diperlukan.",
       "Escaneando archivos compatibles...": "Memindai file audio yang kompatibel…",
       "Detener muestra": "Hentikan pratinjau",
-      "Vista previa detenida": "Pratinjau dihentikan"
+      "Vista previa detenida": "Pratinjau dihentikan",
+      "▶  Escuchar muestra": "▶  Putar contoh",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "Mendekode MP3 ke PCM16 dan mengodekan KVAG/IMA SSI dalam stereo 44,1 kHz. Jangan tutup aplikasi.",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "Mendekode KVAG dan mengodekan ATRAC9. Jangan tutup aplikasi.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Tidak dapat menyiapkan Theme Studio Files/VAG Files/VAG Music Theme/.",
+      "No se pudo eliminar el archivo.": "Tidak dapat menghapus file.",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Tidak dapat menyiapkan Theme Studio Files/VAG Files/VAG Navigation/.",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Tidak dapat membuat Download/Theme Studio Files/theme files/.",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "Tidak dapat membuat folder eksternal GP4 Theme Files.",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "PKG tidak dapat dibuat: buat PARAM.SFO terlebih dahulu.",
+      "No se pudo preparar el espacio temporal de compilación.": "Tidak dapat menyiapkan ruang kerja sementara untuk build.",
+      "No se pudo generar el PKG.": "Tidak dapat membuat PKG.",
+      "No se pudo proteger el archivo antes de quitarlo.": "Tidak dapat mengamankan file sebelum menghapusnya.",
+      "No se pudo eliminar el tema completo.": "Tidak dapat menghapus seluruh tema.",
+      "↻  Recargar temas": "↻  Muat ulang tema",
+      "↻  Recargar archivos": "↻  Muat ulang file"
     },
     "hi": {
       "Configuración": "सेटिंग्स",
@@ -3957,7 +4122,7 @@
       "Tu galería está vacía": "आपकी गैलरी खाली है",
       "Crea tu primer tema estático o prepara archivos de audio para tus temas.": "अपनी पहली स्थिर थीम बनाएँ या थीम के लिए ऑडियो फ़ाइलें तैयार करें।",
       "CREADOR MÓVIL · TEMAS ESTÁTICOS": "मोबाइल निर्माता · स्थिर थीम",
-      "Tu menú PS4,\ntu estilo.": "आपका PS4 मेनू,\nआपकी शैली।",
+      "Tu menú PS4,\ntu estilo.": "आपका PS4 मेनू,\nआपकी अपनी शैली।",
       "Diseña y prepara temas estáticos para tu PS4.": "अपने PS4 के लिए स्थिर थीम डिज़ाइन करें और तैयार करें।",
       "Biblioteca local": "स्थानीय लाइब्रेरी",
       "Conceder acceso al almacenamiento": "स्टोरेज एक्सेस दें",
@@ -4296,7 +4461,22 @@
       "El audio no coincide con el formato requerido.": "ऑडियो आवश्यक फ़ॉर्मैट से मेल नहीं खाता।",
       "Escaneando archivos compatibles...": "संगत ऑडियो फ़ाइलें खोजी जा रही हैं…",
       "Detener muestra": "पूर्वावलोकन रोकें",
-      "Vista previa detenida": "पूर्वावलोकन रोक दिया गया"
+      "Vista previa detenida": "पूर्वावलोकन रोक दिया गया",
+      "▶  Escuchar muestra": "▶  नमूना सुनें",
+      "Decodificando MP3 a PCM16 y codificando KVAG/IMA SSI a 44.1 kHz estéreo. No cierres la aplicación.": "MP3 को PCM16 में डिकोड और KVAG/IMA SSI को 44.1 kHz स्टीरियो में एन्कोड किया जा रहा है। ऐप बंद न करें।",
+      "Decodificando KVAG y codificando ATRAC9. No cierres la aplicación.": "KVAG को डिकोड करके ATRAC9 में एन्कोड किया जा रहा है। ऐप बंद न करें।",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Music Theme/.": "Theme Studio Files/VAG Files/VAG Music Theme/ तैयार नहीं किया जा सका।",
+      "No se pudo eliminar el archivo.": "फ़ाइल हटाई नहीं जा सकी।",
+      "No se pudo preparar Theme Studio Files/VAG Files/VAG Navigation/.": "Theme Studio Files/VAG Files/VAG Navigation/ तैयार नहीं किया जा सका।",
+      "No se pudo crear Download/Theme Studio Files/theme files/.": "Download/Theme Studio Files/theme files/ बनाया नहीं जा सका।",
+      "No se pudo crear la carpeta externa GP4 Theme Files.": "बाहरी GP4 Theme Files फ़ोल्डर नहीं बनाया जा सका।",
+      "No se puede generar el PKG: primero genera PARAM.SFO.": "PKG नहीं बनाया जा सकता: पहले PARAM.SFO बनाएँ।",
+      "No se pudo preparar el espacio temporal de compilación.": "अस्थायी बिल्ड कार्यक्षेत्र तैयार नहीं किया जा सका।",
+      "No se pudo generar el PKG.": "PKG नहीं बनाया जा सका।",
+      "No se pudo proteger el archivo antes de quitarlo.": "फ़ाइल हटाने से पहले उसे सुरक्षित नहीं किया जा सका।",
+      "No se pudo eliminar el tema completo.": "पूरा थीम हटाया नहीं जा सका।",
+      "↻  Recargar temas": "↻  थीम फिर से लोड करें",
+      "↻  Recargar archivos": "↻  फ़ाइलें फिर से लोड करें"
     }
   },
   "fragments": {
@@ -4421,7 +4601,12 @@
       "Carpeta: ": "Folder: ",
       "Archivos encontrados: ": "Files found: ",
       "Seleccionados: ": "Selected: ",
-      "Convertir seleccionados (": "Convert selected ("
+      "Convertir seleccionados (": "Convert selected (",
+      "Convertir seleccionados": "Convert selected",
+      "Vista previa de ": "Preview of ",
+      "Icono de ": "Icon for ",
+      "Opciones de ": "Options for ",
+      "bytes": "bytes"
     },
     "pt": {
       "No se pudo ": "Não foi possível ",
@@ -4544,7 +4729,12 @@
       "Carpeta: ": "Pasta: ",
       "Archivos encontrados: ": "Arquivos encontrados: ",
       "Seleccionados: ": "Selecionados: ",
-      "Convertir seleccionados (": "Converter selecionados ("
+      "Convertir seleccionados (": "Converter selecionados (",
+      "Convertir seleccionados": "Converter selecionados",
+      "Vista previa de ": "Pré-visualização de ",
+      "Icono de ": "Ícone de ",
+      "Opciones de ": "Opções de ",
+      "bytes": "bytes"
     },
     "fr": {
       "No se pudo ": "Impossible de ",
@@ -4667,7 +4857,12 @@
       "Carpeta: ": "Dossier : ",
       "Archivos encontrados: ": "Fichiers trouvés : ",
       "Seleccionados: ": "Sélectionnés : ",
-      "Convertir seleccionados (": "Convertir la sélection ("
+      "Convertir seleccionados (": "Convertir la sélection (",
+      "Convertir seleccionados": "Convertir la sélection",
+      "Vista previa de ": "Aperçu de ",
+      "Icono de ": "Icône de ",
+      "Opciones de ": "Options de ",
+      "bytes": "octets"
     },
     "de": {
       "No se pudo ": "Konnte nicht ",
@@ -4790,7 +4985,12 @@
       "Carpeta: ": "Ordner: ",
       "Archivos encontrados: ": "Dateien gefunden: ",
       "Seleccionados: ": "Ausgewählt: ",
-      "Convertir seleccionados (": "Auswahl umwandeln ("
+      "Convertir seleccionados (": "Auswahl umwandeln (",
+      "Convertir seleccionados": "Ausgewählte konvertieren",
+      "Vista previa de ": "Vorschau von ",
+      "Icono de ": "Symbol für ",
+      "Opciones de ": "Optionen für ",
+      "bytes": "Bytes"
     },
     "it": {
       "No se pudo ": "Impossibile ",
@@ -4913,7 +5113,12 @@
       "Carpeta: ": "Cartella: ",
       "Archivos encontrados: ": "File trovati: ",
       "Seleccionados: ": "Selezionati: ",
-      "Convertir seleccionados (": "Converti selezionati ("
+      "Convertir seleccionados (": "Converti selezionati (",
+      "Convertir seleccionados": "Converti selezionati",
+      "Vista previa de ": "Anteprima di ",
+      "Icono de ": "Icona di ",
+      "Opciones de ": "Opzioni di ",
+      "bytes": "byte"
     },
     "ru": {
       "No se pudo ": "Не удалось ",
@@ -5036,7 +5241,12 @@
       "Carpeta: ": "Папка: ",
       "Archivos encontrados: ": "Найдено файлов: ",
       "Seleccionados: ": "Выбрано: ",
-      "Convertir seleccionados (": "Преобразовать выбранные ("
+      "Convertir seleccionados (": "Преобразовать выбранные (",
+      "Convertir seleccionados": "Преобразовать выбранные",
+      "Vista previa de ": "Предпросмотр: ",
+      "Icono de ": "Значок: ",
+      "Opciones de ": "Параметры: ",
+      "bytes": "байт"
     },
     "ja": {
       "No se pudo ": "できませんでした：",
@@ -5159,7 +5369,12 @@
       "Carpeta: ": "フォルダー: ",
       "Archivos encontrados: ": "見つかったファイル: ",
       "Seleccionados: ": "選択済み: ",
-      "Convertir seleccionados (": "選択項目を変換 ("
+      "Convertir seleccionados (": "選択項目を変換 (",
+      "Convertir seleccionados": "選択した項目を変換",
+      "Vista previa de ": "プレビュー：",
+      "Icono de ": "アイコン：",
+      "Opciones de ": "オプション：",
+      "bytes": "バイト"
     },
     "ko": {
       "No se pudo ": "실패했습니다: ",
@@ -5282,7 +5497,12 @@
       "Carpeta: ": "폴더: ",
       "Archivos encontrados: ": "찾은 파일: ",
       "Seleccionados: ": "선택됨: ",
-      "Convertir seleccionados (": "선택 항목 변환 ("
+      "Convertir seleccionados (": "선택 항목 변환 (",
+      "Convertir seleccionados": "선택 항목 변환",
+      "Vista previa de ": "미리보기: ",
+      "Icono de ": "아이콘: ",
+      "Opciones de ": "옵션: ",
+      "bytes": "바이트"
     },
     "zh": {
       "No se pudo ": "无法",
@@ -5405,7 +5625,12 @@
       "Carpeta: ": "文件夹：",
       "Archivos encontrados: ": "找到的文件：",
       "Seleccionados: ": "已选择：",
-      "Convertir seleccionados (": "转换所选文件 ("
+      "Convertir seleccionados (": "转换所选文件 (",
+      "Convertir seleccionados": "转换所选文件",
+      "Vista previa de ": "预览：",
+      "Icono de ": "图标：",
+      "Opciones de ": "选项：",
+      "bytes": "字节"
     },
     "ar": {
       "No se pudo ": "تعذّر ",
@@ -5528,7 +5753,12 @@
       "Carpeta: ": "المجلد: ",
       "Archivos encontrados: ": "الملفات الموجودة: ",
       "Seleccionados: ": "المحدد: ",
-      "Convertir seleccionados (": "تحويل المحدد ("
+      "Convertir seleccionados (": "تحويل المحدد (",
+      "Convertir seleccionados": "تحويل العناصر المحددة",
+      "Vista previa de ": "معاينة ",
+      "Icono de ": "أيقونة ",
+      "Opciones de ": "خيارات ",
+      "bytes": "بايت"
     },
     "id": {
       "No se pudo ": "Tidak dapat ",
@@ -5651,7 +5881,12 @@
       "Carpeta: ": "Folder: ",
       "Archivos encontrados: ": "File ditemukan: ",
       "Seleccionados: ": "Dipilih: ",
-      "Convertir seleccionados (": "Konversi yang dipilih ("
+      "Convertir seleccionados (": "Konversi yang dipilih (",
+      "Convertir seleccionados": "Konversi yang dipilih",
+      "Vista previa de ": "Pratinjau ",
+      "Icono de ": "Ikon ",
+      "Opciones de ": "Opsi ",
+      "bytes": "byte"
     },
     "hi": {
       "No se pudo ": "नहीं हो सका: ",
@@ -5774,7 +6009,12 @@
       "Carpeta: ": "फ़ोल्डर: ",
       "Archivos encontrados: ": "मिली फ़ाइलें: ",
       "Seleccionados: ": "चयनित: ",
-      "Convertir seleccionados (": "चयनित फ़ाइलें बदलें ("
+      "Convertir seleccionados (": "चयनित फ़ाइलें बदलें (",
+      "Convertir seleccionados": "चयनित फ़ाइलें कन्वर्ट करें",
+      "Vista previa de ": "इसका पूर्वावलोकन: ",
+      "Icono de ": "इसका आइकन: ",
+      "Opciones de ": "इसके विकल्प: ",
+      "bytes": "बाइट"
     }
   },
   "catalogInfo": {
@@ -5794,8 +6034,8 @@
       "id",
       "hi"
     ],
-    "translatedExactStringsPerLanguage": 356,
-    "note": "Spanish is the source language. Dynamic file names, paths, IDs, numeric values and native diagnostic details are preserved when they are not part of a translated phrase.",
-    "fragmentReplacementsPerLanguage": 121
+    "translatedExactStringsPerLanguage": 371,
+    "note": "Spanish is the source language. Dynamic file names, paths, IDs, numeric values and native diagnostic details are preserved when they are not part of a translated phrase. Manual refresh controls and dynamic UI fragments are translated for all supported secondary locales.",
+    "fragmentReplacementsPerLanguage": 126
   }
 }

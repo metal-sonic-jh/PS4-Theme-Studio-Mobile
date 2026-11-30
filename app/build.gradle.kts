@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.ps4theme.studio"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ps4theme.studio"

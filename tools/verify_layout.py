@@ -31,12 +31,14 @@ def main() -> None:
     permissions = {node.attrib.get("{http://schemas.android.com/apk/res/android}name") for node in manifest_xml.findall("uses-permission")}
     assert "android.permission.MANAGE_EXTERNAL_STORAGE" in permissions
     assert "android.permission.INTERNET" not in permissions
-    assert '"Themes Files"' in kotlin and 'DIRECTORY_DOWNLOADS' in kotlin
+    assert 'private fun themeStudioDir(): File = File(downloadsDir(), "Theme Studio Files")' in kotlin
+    assert 'private fun projectsDir(): File = File(themeStudioDir(), "theme files")' in kotlin
+    assert 'DIRECTORY_DOWNLOADS' in kotlin
     assert "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" in kotlin
     assert '"GP4"' not in REQUIRED_DIRS
 
     with TemporaryDirectory() as temporary:
-        root = Path(temporary) / "Download" / "Themes Files"
+        root = Path(temporary) / "Download" / "Theme Studio Files" / "theme files"
         root.mkdir(parents=True)
         name = safe_name("  Metal   Sonic Theme  ")
         project = root / name
@@ -76,7 +78,7 @@ def main() -> None:
         else:
             raise AssertionError(f"Unsafe project name accepted: {invalid!r}")
 
-    print("PASS: ruta Download/Themes Files/<nombre>")
+    print("PASS: ruta Download/Theme Studio Files/theme files/<nombre>")
     print("PASS: estructura sce_sys/sound/texture y theme.xml")
     print("PASS: manifest JSON se guarda y se vuelve a leer")
     print("PASS: archivo importado persiste dentro del proyecto")

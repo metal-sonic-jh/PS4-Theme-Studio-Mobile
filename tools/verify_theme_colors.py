@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for the 0.3.2 theme color editor; optional theme.xml inputs are parsed too."""
+"""Static checks for the 1.00 theme color editor; optional theme.xml inputs are parsed too."""
 from pathlib import Path
 import re
 import sys

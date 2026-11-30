@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.DialogInterface
+import android.content.res.ColorStateList
 import android.view.ContextThemeWrapper
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -40,6 +41,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.CheckedTextView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.SeekBar
@@ -58,7 +60,7 @@ import com.ps4theme.studio.audio.Mp3ToVagpConverter
 import com.ps4theme.studio.audio.NativeVagEngine
 
 /**
- * PS4 Theme Studio Mobile 0.3.2 static theme editor.
+ * PS4 Theme Studio Mobile 1.00 static theme editor.
  * Preserves the 0.2.6 XMB preview and migrates projects into Download/Theme Studio Files/theme files.
  * Imports prepared ATRAC9/VAG assets and restores the native KVAG-to-ATRAC9 converter.
  * The native audio converter handles KVAG/IMA SSI music sources. The package engine also exports a structurally/digest-verified debug fPKG candidate; this is not a Sony retail-signed package or an installation guarantee.
@@ -509,6 +511,13 @@ class MainActivity : Activity() {
     private inner class LocalizedAlertDialogBuilder : AlertDialog.Builder(
         ContextThemeWrapper(this@MainActivity, R.style.ThemeStudioDialog)
     ) {
+        /** Applies the currently selected app palette to native dialogs after Android creates them. */
+        override fun show(): AlertDialog {
+            val dialog = super.show()
+            styleAppDialog(dialog)
+            return dialog
+        }
+
         override fun setTitle(title: CharSequence?): AlertDialog.Builder =
             super.setTitle(title?.let { tr(it.toString()) })
 
@@ -629,19 +638,13 @@ class MainActivity : Activity() {
         currentPageKey = "home"
         val root = projectsDir()
         val projects = findProjects(root)
-        val musicCount = vagMusicThemeDir().listFiles()?.count {
-            it.isFile && it.extension.equals("vag", true)
-        } ?: 0
-        val navigationCount = vagNavigationDir().listFiles()?.count {
-            it.isFile && it.extension.equals("vag", true)
-        } ?: 0
-
         activeProject = null
         val page = basePage()
         addTopBar(page, "PS4 Theme Studio")
         page.addView(studioHero(), top(14))
         if (projects.isEmpty()) {
             page.addView(sectionTitle("COMIENZA AQUÍ"), top(22))
+            page.addView(actionButton("↻  Recargar temas", false) { showHome() }, top(9))
             page.addView(actionButton("＋  Crear tema", true) { showCreateDialog() }, top(9))
             page.addView(actionButton("♫  Convertidores VAG", false) { showVagConverterChooser() }, top(9))
             page.addView(infoCard(
@@ -660,6 +663,7 @@ class MainActivity : Activity() {
             page.addView(quickActions, top(15))
             page.addView(sectionTitle("MIS TEMAS"), top(22))
             page.addView(label("${projects.size} ${if (projects.size == 1) "tema guardado" else "temas guardados"}", 12, palette().muted), top(5))
+            page.addView(actionButton("↻  Recargar temas", false) { showHome() }, top(7))
             for (project in projects) {
                 val manifest = readManifest(project)
                 val name = manifest.optString("themeName", project.name)
@@ -1075,6 +1079,7 @@ class MainActivity : Activity() {
         ) { launchMp3Picker() }, top(12))
         page.addView(sectionTitle("BIBLIOTECA VAG MUSIC THEME"), top(22))
         page.addView(label(vagMusicThemeDir().absolutePath, 10, palette().muted), top(3))
+        page.addView(actionButton("↻  Recargar archivos", false) { showMusicAudioConverter() }, top(7))
         if (files.isEmpty()) {
             page.addView(infoCard(
                 "Todavía no hay música KVAG",
@@ -1149,6 +1154,7 @@ class MainActivity : Activity() {
         }
         page.addView(sectionTitle("BIBLIOTECA VAG NAVIGATION"), top(20))
         page.addView(label(vagNavigationDir().absolutePath, 10, palette().muted), top(3))
+        page.addView(actionButton("↻  Recargar archivos", false) { showNavigationAudioConverter() }, top(7))
         if (files.isEmpty()) {
             page.addView(infoCard(
                 "Todavía no hay sonidos VAGp",
@@ -2042,7 +2048,13 @@ class MainActivity : Activity() {
             setTextColor(palette().muted); textSize = 12f
         }
         val zoomLabel = TextView(this).apply { text = tr("Zoom"); setTextColor(palette().text) }
-        val zoomBar = SeekBar(this).apply { max = 100; progress = 0 }
+        val zoomBar = SeekBar(this).apply {
+            max = 100
+            progress = 0
+            progressTintList = ColorStateList.valueOf(palette().accent)
+            thumbTintList = ColorStateList.valueOf(palette().accent)
+            progressBackgroundTintList = ColorStateList.valueOf(palette().stroke)
+        }
         zoomBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { if (fromUser) viewport.setZoomFromSlider(progress) }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -2720,6 +2732,62 @@ class MainActivity : Activity() {
             toast("PKG generado correctamente: ${output.name}")
         } else {
             toast("No se pudo generar el PKG.")
+        }
+    }
+
+    private fun styleAppDialog(dialog: AlertDialog) {
+        val p = palette()
+        // The dialog surface follows both the chosen background ARGB color and
+        // the app's transparency slider, just like the editor's other panels.
+        val opacityPercent = preferences().getInt(KEY_CARD_OPACITY, 90).coerceIn(45, 100)
+        val dialogAlpha = Color.alpha(p.background) * opacityPercent / 100
+        val dialogBackground = Color.argb(
+            dialogAlpha,
+            Color.red(p.background),
+            Color.green(p.background),
+            Color.blue(p.background)
+        )
+        dialog.window?.apply {
+            setBackgroundDrawable(GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(dialogBackground)
+                setStroke(dp(1), p.stroke)
+            })
+            setDimAmount(0.68f)
+        }
+        dialog.findViewById<TextView>(dialog.context.resources.getIdentifier("alertTitle", "id", "android"))?.apply {
+            setTextColor(p.text)
+            textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(p.text)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(p.accent)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(p.muted)
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(p.accent)
+        val list = dialog.listView
+        list?.apply {
+            setBackgroundColor(dialogBackground)
+            divider = android.graphics.drawable.ColorDrawable(p.stroke)
+            dividerHeight = dp(1)
+            for (index in 0 until childCount) {
+                val item = getChildAt(index)
+                if (item is TextView) item.setTextColor(p.text)
+                if (item is CheckedTextView) {
+                    item.setTextColor(p.text)
+                    item.checkMarkTintList = ColorStateList.valueOf(p.accent)
+                }
+            }
+        }
+        // Android creates choice rows lazily; tint visible rows once their first layout is ready.
+        list?.post {
+            for (index in 0 until list.childCount) {
+                val item = list.getChildAt(index)
+                if (item is TextView) item.setTextColor(p.text)
+                if (item is CheckedTextView) {
+                    item.setTextColor(p.text)
+                    item.checkMarkTintList = ColorStateList.valueOf(p.accent)
+                }
+            }
         }
     }
 
