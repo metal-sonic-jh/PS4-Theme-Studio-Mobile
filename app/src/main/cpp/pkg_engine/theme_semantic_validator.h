@@ -11,5 +11,10 @@ struct ThemeSemanticReport {
     uint32_t at9_data_chunks = 0;
     std::string error;
 };
+
+// Reads theme.xml and reports whether custom home music is enabled.
+// Throws when the project or XML settings cannot be read safely.
+bool home_bgm_enabled_from_project(const std::string& project_root);
+
 ThemeSemanticReport validate_static_theme_project(const std::string& project_root);
 }

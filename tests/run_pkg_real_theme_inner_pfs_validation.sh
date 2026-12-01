@@ -13,6 +13,7 @@ if [[ -n "$SYS" ]]; then ARGS+=(--target="$TARGET" --sysroot="$SYS" -B"$SYS/usr/
 "$CXX" "${ARGS[@]}" -I"$CPP" \
   "$ROOT/tests/pfs_inner_theme_validator_test.cpp" \
   "$CPP/pfs_inner_theme_validator.cpp" \
+  "$CPP/theme_semantic_validator.cpp" \
   -lc++_shared -o "$BIN"
 chmod 700 "$BIN"
 if [[ -n "$SYS" ]]; then export LD_LIBRARY_PATH="$(dirname "$CXX")/../lib:$SYS/usr/lib:${LD_LIBRARY_PATH:-}"; fi

@@ -63,8 +63,8 @@ void write_atomic(const std::string& path, const std::vector<uint8_t>& bytes) {
 std::string convert(const std::string& input_path, const std::string& output_path,
                     int bitrate_kbps, bool loop) {
     if (bitrate_kbps != 72 && bitrate_kbps != 96 && bitrate_kbps != 120 &&
-        bitrate_kbps != 144 && bitrate_kbps != 168 && bitrate_kbps != 192)
-        throw std::runtime_error("Bitrate no válido. Usa 72, 96, 120, 144, 168 o 192 kbps.");
+        bitrate_kbps != 144)
+        throw std::runtime_error("Bitrate no válido. Usa 72, 96, 120 o 144 kbps.");
 
     const std::vector<uint8_t> source = read_file(input_path);
     at9::Audio decoded;

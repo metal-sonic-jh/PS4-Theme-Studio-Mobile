@@ -63,7 +63,7 @@ void write_png(const fs::path& path, std::uint32_t width, std::uint32_t height) 
     append_png_chunk(png, "IEND", {});
     write_bytes(path, png.data(), png.size());
 }
-void write_at9(const fs::path& path, bool truncate_fmt = false) {
+void write_at9(const fs::path& path, bool truncate_fmt = false, std::uint32_t bitrate_kbps = 144) {
     std::vector<std::uint8_t> wave;
     const auto append_le32 = [&](std::uint32_t v) {
         wave.push_back(static_cast<std::uint8_t>(v));
@@ -91,23 +91,32 @@ void write_at9(const fs::path& path, bool truncate_fmt = false) {
         fmt.push_back(static_cast<std::uint8_t>(v >> 16u));
         fmt.push_back(static_cast<std::uint8_t>(v >> 24u));
     };
-    fmt_le16(0xfffe); fmt_le16(2); fmt_le32(48000); fmt_le32(18000);
-    fmt_le16(384); fmt_le16(0); fmt_le16(34);
-    fmt_le16(0); fmt_le32(3);
+    const std::uint32_t frame_bytes = bitrate_kbps * 1000u * 256u / (8u * 48000u);
+    const std::uint32_t superframe_bytes = frame_bytes * 4u;
+    const std::uint32_t byte_rate = superframe_bytes * 48000u / 1024u;
+    const std::uint32_t config = (0xfeu << 24) | (7u << 20) | (2u << 17) |
+        ((frame_bytes - 1u) << 5) | (2u << 3);
+    fmt_le16(0xfffe); fmt_le16(2); fmt_le32(48000); fmt_le32(byte_rate);
+    fmt_le16(static_cast<std::uint16_t>(superframe_bytes)); fmt_le16(0); fmt_le16(34);
+    fmt_le16(1024); fmt_le32(3);
     const std::uint8_t guid[16] = {0xd2,0x42,0xe1,0x47,0xba,0x36,0x8d,0x4d,
         0x88,0xfc,0x61,0x65,0x4f,0x8c,0x83,0x6c};
     fmt.insert(fmt.end(), guid, guid + 16);
     fmt_le32(1);
-    fmt.insert(fmt.end(), {0xfe,0x74,0x0b,0xf0,0,0,0,0});
+    fmt.push_back(static_cast<std::uint8_t>(config >> 24u));
+    fmt.push_back(static_cast<std::uint8_t>(config >> 16u));
+    fmt.push_back(static_cast<std::uint8_t>(config >> 8u));
+    fmt.push_back(static_cast<std::uint8_t>(config));
+    fmt.insert(fmt.end(), {0,0,0,0});
     if (truncate_fmt) fmt.resize(40);
     append_chunk("fmt ", fmt);
-    append_chunk("data", std::vector<std::uint8_t>(384, 0x55));
+    append_chunk("data", std::vector<std::uint8_t>(superframe_bytes, 0x55));
     const std::uint32_t riff_size = static_cast<std::uint32_t>(wave.size() - 8u);
     for (unsigned i = 0; i < 4; ++i)
         wave[4u + i] = static_cast<std::uint8_t>(riff_size >> (i * 8u));
     write_bytes(path, wave.data(), wave.size());
 }
-void make_fixture(const fs::path& root) {
+void make_fixture(const fs::path& root, bool music_enabled = true, bool include_music = true) {
     static constexpr unsigned char sfo[] = {0x00, 0x50, 0x53, 0x46, 1, 1, 0, 0};
     const std::string xml =
         "<theme><format-version>4.0</format-version><themecolor>0</themecolor>"
@@ -116,7 +125,7 @@ void make_fixture(const fs::path& root) {
         "<homescreen-dimmer>#00000000</homescreen-dimmer>"
         "<functionscreen-dimmer>#00000000</functionscreen-dimmer>"
         "<titlename-dimmer>#00000000</titlename-dimmer>"
-        "<homebgm-enable>True</homebgm-enable></theme>\n";
+        "<homebgm-enable>" + std::string(music_enabled ? "True" : "False") + "</homebgm-enable></theme>\n";
     write_text(root / "theme.xml", xml);
     write_bytes(root / "sce_sys/param.sfo", sfo, sizeof(sfo));
     write_png(root / "sce_sys/icon0.png", 512, 512);
@@ -125,7 +134,7 @@ void make_fixture(const fs::path& root) {
     write_png(root / "texture/background/background_functions.png", 1920, 1080);
     write_png(root / "texture/function_icon/notification.png", 128, 128);
     write_png(root / "texture/function_icon/notification_glow.png", 152, 152);
-    write_at9(root / "sound/bgm_home.at9");
+    if (include_music) write_at9(root / "sound/bgm_home.at9");
     write_text(root / "project.json", "private metadata");
     write_text(root / "imports/source.tmp", "temporary");
 }
@@ -144,6 +153,68 @@ int main() {
                "inner-PFS and total byte counts calculated");
         expect(report.files.front().relative_path == "sce_sys/icon0.png",
                "manifest is deterministic and sorted");
+
+        const fs::path no_music = base / "no_music_disabled";
+        make_fixture(no_music, false, false);
+        report = inspect_theme_project_source(no_music.string());
+        expect(report.valid && report.semantic_validation_passed && report.semantic_at9_bytes == 0,
+               "home music may be absent when homebgm-enable is False");
+        expect(!fs::exists(no_music / "sound"),
+               "sound/ directory may be absent when home music is disabled");
+
+        const fs::path missing_enabled_music = base / "missing_music_enabled";
+        make_fixture(missing_enabled_music, true, false);
+        report = inspect_theme_project_source(missing_enabled_music.string());
+        expect(!report.valid && report.error.find("sound/") != std::string::npos,
+               "home music remains mandatory when homebgm-enable is True");
+
+        const std::array<std::uint32_t, 4> supported_bitrates = {{72, 96, 120, 144}};
+        for (const std::uint32_t bitrate : supported_bitrates) {
+            const fs::path at9_profile = base / ("at9_" + std::to_string(bitrate));
+            make_fixture(at9_profile, true, false);
+            write_at9(at9_profile / "sound/bgm_home.at9", false, bitrate);
+            report = inspect_theme_project_source(at9_profile.string());
+            expect(report.valid,
+                   ("ATRAC9 " + std::to_string(bitrate) + " kbps profile accepted").c_str());
+        }
+
+        for (const std::uint32_t bitrate : {168u, 192u}) {
+            const fs::path at9_profile = base / ("at9_unsupported_" + std::to_string(bitrate));
+            make_fixture(at9_profile, true, false);
+            write_at9(at9_profile / "sound/bgm_home.at9", false, bitrate);
+            report = inspect_theme_project_source(at9_profile.string());
+            expect(!report.valid && report.error.find("supported stereo bitrates") != std::string::npos,
+                   ("ATRAC9 " + std::to_string(bitrate) + " kbps profile rejected above PS4 playback limit").c_str());
+        }
+
+        const fs::path flexible_preview = base / "flexible_preview_and_custom_icons";
+        make_fixture(flexible_preview, false, false);
+        write_png(flexible_preview / "texture/preview.png", 740, 416);
+        write_png(flexible_preview / "texture/content_icon/custom_extra.png", 96, 80);
+        write_text(flexible_preview / "theme.xml",
+            "<theme><format-version>4.0</format-version><themecolor>0</themecolor>"
+            "<label>Metal &amp; Sonic</label><fontcolor>#FFFFFFFF</fontcolor>"
+            "<fontshadowcolor>#80000000</fontshadowcolor><focuscolor>#FF00FFFF</focuscolor>"
+            "<homescreen-dimmer>#00000000</homescreen-dimmer>"
+            "<functionscreen-dimmer>#00000000</functionscreen-dimmer>"
+            "<titlename-dimmer>#00000000</titlename-dimmer>"
+            "<homebgm-enable>False</homebgm-enable></theme>\n");
+        report = inspect_theme_project_source(flexible_preview.string());
+        expect(report.valid,
+               "escaped XML label, non-1920 preview and extra custom PNG are accepted");
+
+        const fs::path known_4k_icon = base / "known_4k_icon";
+        make_fixture(known_4k_icon, false, false);
+        write_png(known_4k_icon / "texture/content_icon/browser_4k.png", 660, 660);
+        report = inspect_theme_project_source(known_4k_icon.string());
+        expect(report.valid, "recognized 4K content icon accepts its 660x660 profile");
+
+        const fs::path bad_known_4k_icon = base / "bad_known_4k_icon";
+        make_fixture(bad_known_4k_icon, false, false);
+        write_png(bad_known_4k_icon / "texture/content_icon/browser_4k.png", 512, 512);
+        report = inspect_theme_project_source(bad_known_4k_icon.string());
+        expect(!report.valid && report.error.find("660x660") != std::string::npos,
+               "recognized 4K content icon still rejects the wrong dimensions");
 
         const fs::path missing = base / "missing";
         make_fixture(missing);

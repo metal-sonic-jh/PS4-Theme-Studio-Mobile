@@ -29,7 +29,7 @@ checks = {
     "prepared_at9_import_retained": '"bgm_home.at9", "at9", true' in main and "launchSoundPicker(target)" in main,
     "kvag_picker_request": "PICK_AUDIO_KVAG = 4108" in main and "startActivityForResult(intent, PICK_AUDIO_KVAG)" in main,
     "native_converter_available_gate": "NativeAudioEngine.isAvailable()" in main,
-    "conversion_options_retained": all(x in main for x in ["72, 96, 120, 144, 168, 192", "Repetir la música automáticamente"]),
+    "conversion_options_capped_at_144_kbps": "val bitrates = listOf(72, 96, 120, 144)" in main and "Repetir la música automáticamente" in main and "val bitrates = listOf(72, 96, 120, 144, 168, 192)" not in main,
     "conversion_calls_jni": "NativeAudioEngine.convertKvagFile(" in main,
     "kvag_header_checked_before_jni": main.index("validateKvagInput(inputTemp)") < main.index("NativeAudioEngine.convertKvagFile("),
     "vagp_excluded_from_converter": "VAGp/PS-ADPCM" in main and '!= "KVAG"' in main,

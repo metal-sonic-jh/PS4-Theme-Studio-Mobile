@@ -29,7 +29,7 @@ bool decode_file(const std::vector<uint8_t> &bytes, Audio &out, std::string &err
 
 // Defaults mirror the Python CLI (ps5_at9.py) defaults.
 struct Options {
-    int bitrate_kbps = 192;      // 72, 96, 120, 144, 168 or 192
+    int bitrate_kbps = 144;      // 72, 96, 120 or 144 (PS4 theme playback limit)
     bool loop = true;            // whole-track loop (smpl chunk); CLI --no-loop sets false
     double start_sec = 0;        // excerpt start
     double duration_sec = 15;    // excerpt length; <= 0 means max PS4 theme duration (240 seconds)

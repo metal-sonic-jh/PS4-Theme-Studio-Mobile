@@ -401,9 +401,9 @@ namespace detail {
 
 Result make_snd0_ex(const Audio &in, const Options &o, std::vector<double> *left, std::vector<double> *right,
                     unsigned threads) {
-    static const int rates[] = {72, 96, 120, 144, 168, 192};
+    static const int rates[] = {72, 96, 120, 144};
     if (std::find(std::begin(rates), std::end(rates), o.bitrate_kbps) == std::end(rates))
-        throw std::runtime_error("bit rate must be 72, 96, 120, 144, 168 or 192 kb/s");
+        throw std::runtime_error("bit rate must be 72, 96, 120 or 144 kb/s");
     if (in.rate <= 0 || in.channels <= 0 || in.pcm.size() < (size_t)in.channels)
         throw std::runtime_error("the input has no audio");
     if (!(o.start_sec >= 0) || !std::isfinite(o.start_sec)) throw std::runtime_error("start must be positive");

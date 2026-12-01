@@ -1,6 +1,6 @@
 # PS4 Theme Studio Mobile 1.01
 
-- Versión Android 1.01 (versionCode 14), conservando el identificador `com.ps4theme.studio`.
+- Versión Android 1.01 (versionCode 17), conservando el identificador `com.ps4theme.studio`.
 - El paquete offline `Recursos` ahora contiene únicamente 20 iconos de funciones PS4, 10 iconos transparentes de aplicaciones PS4 y dos imágenes individuales de ejemplo: fondo 1920 × 1080 e icono de tema `ICON0_PNG` 512 × 512.
 - Los iconos de funciones se entregan con el fondo azul retirado y transparencia alfa para facilitar su reutilización sobre distintos fondos.
 - La carpeta Recursos sigue sin generarse durante el primer inicio. La regeneración conserva el mecanismo de copia de seguridad y verificación SHA-256 previo al reemplazo.

@@ -95,8 +95,12 @@ ProjectSourceReport inspect_theme_project_source(const std::string& theme_root) 
         validate_nonempty(root / "theme.xml", "theme.xml está vacío.");
         validate_nonempty(root / "sce_sys/param.sfo", "sce_sys/param.sfo está vacío.");
 
-        if (!fs::is_directory(root / "texture") || !fs::is_directory(root / "sound"))
-            throw std::runtime_error("El proyecto requiere las carpetas texture/ y sound/.");
+        if (!fs::is_directory(root / "texture"))
+            throw std::runtime_error("El proyecto requiere la carpeta texture/.");
+        const bool home_music_enabled =
+            themepkg::semantic::home_bgm_enabled_from_project(root.string());
+        if (home_music_enabled && !fs::is_directory(root / "sound"))
+            throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
         if (!exists_any(root, "texture/background/background_home.png",
                         "texture/background/homescreen.png"))
             throw std::runtime_error("Falta el fondo de inicio (background_home.png o homescreen.png).");

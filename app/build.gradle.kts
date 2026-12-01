@@ -10,8 +10,8 @@ android {
         applicationId = "com.ps4theme.studio"
         minSdk = 30
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.00"
+        versionCode = 17
+        versionName = "1.01"
     }
 
     compileOptions {
