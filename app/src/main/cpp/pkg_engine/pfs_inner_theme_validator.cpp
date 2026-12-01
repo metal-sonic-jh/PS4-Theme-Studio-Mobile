@@ -1,4 +1,5 @@
 #include "pfs_inner_theme_validator.h"
+#include "theme_semantic_validator.h"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -43,7 +44,10 @@ InnerThemeValidationReport validate_inner_theme_pfs_against_project(const std::s
  std::set<std::string> expected;std::map<std::string,std::string> source_for_pfs;for(fs::recursive_directory_iterator it(root),end;it!=end;++it){if(it->is_symlink())fail("project contains symbolic link: "+it->path().string());if(it->is_regular_file()){fs::path rel=fs::relative(it->path(),root);if(!excluded(rel)){std::string src=rel.generic_string(), target=src;if(src=="texture/background/background_functions.png")target="texture/background/functionscreen.png";else if(src=="texture/background/background_home.png")target="texture/background/homescreen.png";expected.insert(target);source_for_pfs[target]=src;}}}
  std::set<std::string> actual;for(const auto& f:files)actual.insert(f.first);if(actual!=expected){for(const auto& p:expected)if(!actual.count(p))fail("project file missing from inner PFS: "+p);for(const auto& p:actual)if(!expected.count(p))fail("inner PFS has unexpected project file: "+p);}
  for(const auto& f:files){auto bytes=read_inode_data(b,inos[f.second],total);r.extracted_bytes+=bytes.size();auto source_it=source_for_pfs.find(f.first);if(source_it==source_for_pfs.end())fail("no source mapping for PFS file: "+f.first);fs::path source=root/fs::path(source_it->second);auto src=read_bytes(source);if(bytes!=src)fail("PFS payload differs from project source: "+f.first);r.compared_bytes+=bytes.size();}
- const std::set<std::string> required={"theme.xml","sound/bgm_home.at9","texture/preview.png","texture/background/functionscreen.png","texture/background/homescreen.png"};for(const auto& p:required)if(!files.count(p))fail("required static theme resource missing: "+p);bool bg=false;for(const auto& p:files)if(p.first.rfind("texture/background/",0)==0&&(p.first.size()>4&&p.first.substr(p.first.size()-4)==".png"))bg=true;if(!bg)fail("no PNG background found under texture/background");
+ std::set<std::string> required={"theme.xml","texture/preview.png","texture/background/functionscreen.png","texture/background/homescreen.png"};
+ if(themepkg::semantic::home_bgm_enabled_from_project(root.string()))required.insert("sound/bgm_home.at9");
+ for(const auto& p:required)if(!files.count(p))fail("required static theme resource missing: "+p);
+ bool bg=false;for(const auto& p:files)if(p.first.rfind("texture/background/",0)==0&&(p.first.size()>4&&p.first.substr(p.first.size()-4)==".png"))bg=true;if(!bg)fail("no PNG background found under texture/background");
  r.valid=true;
  }catch(const std::exception& e){r.error=e.what();}return r;}
 } // namespace themepkg::pfs

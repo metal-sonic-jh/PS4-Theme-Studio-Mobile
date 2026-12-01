@@ -12,9 +12,9 @@ SRC="$ROOT/app/src/main/cpp/pkg_engine"
 "$CXX" "${ARGS[@]}" -I"$SRC" \
   "$ROOT/tests/pkg_candidate_pipeline_selftest.cpp" \
   "$SRC/pkg_candidate_pipeline.cpp" \
-  "$SRC/pkg_project_payloads.cpp" \
   "$SRC/pkg_project_source.cpp" \
   "$SRC/theme_semantic_validator.cpp" \
+  "$SRC/pkg_project_payloads.cpp" \
   "$SRC/pkg_sfo_digest_input.cpp" \
   "$SRC/pkg_candidate_builder.cpp" \
   "$SRC/pkg_candidate_digest_finalizer.cpp" \

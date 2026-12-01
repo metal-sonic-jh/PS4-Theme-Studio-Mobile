@@ -6,7 +6,7 @@ Implementa una conversión local, sin internet y sin FFmpeg en tiempo de ejecuci
 
 `KVAG (.vag) → PCM flotante → ATRAC9 → RIFF/WAVE (.at9)`
 
-El decodificador reconoce contenedores **KVAG / IMA SSI** con firma `KVAG`, cabecera little-endian de 14 bytes y audio mono o estéreo. El codificador ATRAC9 produce audio estéreo a 48 kHz, con bitrate seleccionable (72, 96, 120, 144, 168 o 192 kbps) y opción de bucle. En la interfaz de la app, el destino está fijado a `sound/bgm_home.at9`.
+El decodificador reconoce contenedores **KVAG / IMA SSI** con firma `KVAG`, cabecera little-endian de 14 bytes y audio mono o estéreo. El codificador ATRAC9 produce audio estéreo a 48 kHz, con bitrate seleccionable (72, 96, 120 o 144 kbps) y opción de bucle. En la interfaz de la app, el destino está fijado a `sound/bgm_home.at9`.
 
 **Compatibilidad actual:** KVAG/IMA SSI. No confundir con VAGp/PS-ADPCM ni HE-VAG de algunas herramientas/juegos de PS4. Esos formatos se quedan fuera de esta primera alfa y requieren sus decodificadores propios.
 
@@ -25,7 +25,7 @@ Referencias de herramientas: [NDK Installer oficial](https://github.com/appdevfo
 
 ## Parámetros y límites
 
-- Bitrates admitidos: 72, 96, 120, 144, 168 y 192 kbps.
+- Bitrates admitidos: 72, 96, 120 y 144 kbps. 144 kbps es el máximo probado para reproducción de música de temas en PS4.
 - La interfaz propone 144 kbps y bucle activado inicialmente.
 - Se conserva el nivel de origen; se aplica un limitador de pico a -2 dBTP.
 - Se remuestrea a 48 kHz y se genera ATRAC9 estéreo.

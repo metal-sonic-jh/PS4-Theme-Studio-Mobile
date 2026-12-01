@@ -60,7 +60,7 @@ import com.ps4theme.studio.audio.Mp3ToVagpConverter
 import com.ps4theme.studio.audio.NativeVagEngine
 
 /**
- * PS4 Theme Studio Mobile 1.00 static theme editor.
+ * PS4 Theme Studio Mobile 1.01 static theme editor.
  * Preserves the 0.2.6 XMB preview and migrates projects into Download/Theme Studio Files/theme files.
  * Imports prepared ATRAC9/VAG assets and restores the native KVAG-to-ATRAC9 converter.
  * The native audio converter handles KVAG/IMA SSI music sources. The package engine also exports a structurally/digest-verified debug fPKG candidate; this is not a Sony retail-signed package or an installation guarantee.
@@ -83,7 +83,7 @@ class MainActivity : Activity() {
         private const val MAX_BACKGROUND_BYTES = 30L * 1024L * 1024L
         private const val MAX_SOUND_BYTES = 100L * 1024L * 1024L
         private const val MAX_AUDIO_OUTPUT_BYTES = 64L * 1024L * 1024L
-        private const val APP_VERSION = "1.00"
+        private const val APP_VERSION = "1.01"
         private const val DEFAULT_PROVIDER = "PS4 Theme Studio"
         private val CONTENT_ASSET_KEYS = listOf(
             "content_browser", "content_disc", "content_discoverlay", "content_folder", "content_gallery",
@@ -2731,7 +2731,9 @@ class MainActivity : Activity() {
         if (pkgResult.startsWith("OK|")) {
             toast("PKG generado correctamente: ${output.name}")
         } else {
-            toast("No se pudo generar el PKG.")
+            val pkgError = pkgResult.removePrefix("ERROR|").ifBlank { "El motor nativo no devolvió detalles." }
+            android.util.Log.e("ThemeStudioPKG", "Error al generar PKG: $pkgError")
+            toast("No se pudo generar el PKG: ${pkgError.take(220)}")
         }
     }
 
@@ -2755,10 +2757,13 @@ class MainActivity : Activity() {
             })
             setDimAmount(0.68f)
         }
-        dialog.findViewById<TextView>(dialog.context.resources.getIdentifier("alertTitle", "id", "android"))?.apply {
-            setTextColor(p.text)
-            textSize = 19f
-            typeface = Typeface.DEFAULT_BOLD
+        val alertTitleId = dialog.context.resources.getIdentifier("alertTitle", "id", "android")
+        if (alertTitleId != 0) {
+            dialog.findViewById<TextView>(alertTitleId)?.apply {
+                setTextColor(p.text)
+                textSize = 19f
+                typeface = Typeface.DEFAULT_BOLD
+            }
         }
         dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(p.text)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(p.accent)
@@ -3737,7 +3742,7 @@ class MainActivity : Activity() {
     }
 
     private fun showAudioImportOptions(project: File, uri: Uri, displayName: String) {
-        val bitrates = listOf(72, 96, 120, 144, 168, 192)
+        val bitrates = listOf(72, 96, 120, 144)
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(8), dp(22), dp(4))

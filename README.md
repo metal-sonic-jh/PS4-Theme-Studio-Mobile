@@ -1,63 +1,60 @@
 # PS4 Theme Studio Mobile 1.00
 
-**Create static PlayStation 4 themes directly on Android and build the theme PKG on the device itself.** A PC is not required for the intended creation workflow.
+**Crea temas estáticos para PlayStation 4 directamente desde Android y genera el archivo PKG en el propio dispositivo.** No requiere un PC para el flujo de creación previsto.
+**English documentation:** [README_EN.md](README_EN.md) · [Build instructions (English)](BUILDING_EN.md)
 
-PS4 Theme Studio Mobile brings together a theme editor, project management, visual assets and audio tools, alongside a native engine for building PS4 theme packages. The project is intended for users working from Android phones.
 
-## Features
+PS4 Theme Studio Mobile reúne un editor de temas, administración de proyectos, recursos gráficos y herramientas de audio, junto con un motor nativo para construir paquetes de tema PS4. El proyecto está orientado a usuarios que trabajan desde teléfonos Android.
 
-- Create and edit static PS4 theme projects.
-- Import and organize backgrounds, icons and theme assets.
-- Generate the PS4 theme directory structure and PKG package on Android.
-- Audio tools with separate profiles: KVAG for music and VAGp for navigation sounds; ATRAC9 conversion is available through its corresponding engine.
-- In-app theme preview.
-- Manual refresh controls for the theme list and the KVAG/VAGp audio libraries after folders are changed outside the app.
-- The home library lists editable projects with a valid PS4 Theme Studio Mobile `project.json`; a theme folder extracted from a PKG is not automatically imported as an editable project.
-- Localized interface and local workflow; no web service is required to create a project.
+## Características
 
-## Project status and scope
+- Creación y edición de proyectos de temas estáticos de PS4.
+- Importación y organización de fondos, iconos y recursos del tema.
+- Generación de la estructura de tema y del paquete PKG desde Android.
+- Herramientas de audio con perfiles separados: KVAG para música y VAGp para sonidos de navegación; conversión ATRAC9 disponible mediante el motor correspondiente.
+- Vista previa del tema dentro de la aplicación.
+- Interfaz localizada y operación local, sin depender de un servicio web para crear el proyecto.
 
-Project version: **1.00** (`versionCode` 16). The current scope is **static themes**. Research into dynamic themes, video, GIFs and cinematic overlays is paused; these are not advertised as available features.
+## Estado y alcance
 
-The base 1.00 build was successfully verified in AndroidIDE using an ARM64 NDK. This source revision adds library refresh controls and completes interface translations; its APK must be rebuilt and tested before distribution. SDK, NDK, Clang compiler and sysroot paths vary by device and host operating system; see [BUILDING_EN.md](BUILDING_EN.md) for instructions on locating and configuring them. The presence of a PKG-generation engine does not imply official Sony certification. Test generated packages in a compatible environment and keep backups.
+Versión de proyecto: **1.00** (`versionCode` 16). El alcance actual es la creación de **temas estáticos**. La investigación de temas dinámicos, vídeo, GIF y overlays cinematográficos está pausada y no se anuncia como función disponible.
 
-## Build
+La compilación de la versión 1.00 se ha verificado en AndroidIDE con un NDK ARM64. Las rutas del SDK, NDK, compilador Clang y sysroot varían según el dispositivo y el sistema anfitrión; consulta [BUILDING_ES.md](BUILDING_ES.md) para detectar y configurar sus ubicaciones. La existencia de código de generación PKG no equivale por sí sola a certificación oficial de Sony: prueba los paquetes generados en un entorno compatible y conserva copias de seguridad.
 
-See **[BUILDING_EN.md](BUILDING_EN.md)** for the required tools, SDK/NDK configuration and complete build steps. In short, from the project root, configure the actual paths for your installation, locate `clang++` and its sysroot inside the NDK, and export `CXX` and `SYS` before running:
+## Compilar
+
+Consulta **[BUILDING_ES.md](BUILDING_ES.md)** para herramientas, configuración del SDK/NDK y pasos completos. En resumen, desde la raíz del proyecto, configura las rutas reales de tu instalación, localiza `clang++` y su sysroot dentro del NDK y exporta `CXX` y `SYS` antes de ejecutar:
 
 ```bash
 chmod +x gradlew
 ./gradlew --no-daemon assembleDebug
 ```
 
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
+APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Third-party code and attributions
+## Código de terceros y atribuciones
 
-The project uses or references third-party work, including **PS5 AT9 Converter**, **LibAtrac9**, **vgmstream**, **huntdown-vita**, **LibOrbisPkg** and **pkg-extractor-android**. Their functions, links and licenses are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); applicable full license texts are located in `audio-engine/` and `LICENSES/`. Assets recovered from the former **PS4 Theme Creator v1.3** are identified separately; permission to redistribute them has not been verified.
+El proyecto utiliza o consulta trabajos de terceros, entre ellos **PS5 AT9 Converter**, **LibAtrac9**, **vgmstream**, **huntdown-vita**, **LibOrbisPkg** y **pkg-extractor-android**. Sus funciones, enlaces y licencias se detallan en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); las licencias completas aplicables se encuentran en `audio-engine/` y `LICENSES/`. Los assets recuperados del antiguo **PS4 Theme Creator v1.3** están identificados por separado y su permiso de redistribución no ha podido verificarse.
 
-## Credits for third-party visual assets and trademarks
+## Créditos de recursos gráficos y marcas de terceros
 
-Some visual assets included in this project originate from the former **PS4 Theme Creator v1.3** or are based on visual elements associated with the PlayStation 4 interface. These include backgrounds recreating the style of PS4 backgrounds, icons representing console features and applications, and the original program's logo.
+Algunos recursos visuales incluidos en el proyecto proceden del antiguo **PS4 Theme Creator v1.3** o se basan en elementos visuales asociados a la interfaz de PlayStation 4. Esto incluye fondos que recrean el estilo de los fondos de PS4, iconos que representan funciones y aplicaciones de la consola, y el logotipo del programa original.
 
-Credit and thanks are given to the original creators of these assets and to the creator of **PS4 Theme Creator**. These elements are retained for their usefulness as reference and customization resources in a community tool. **They are not presented as original creations of PS4 Theme Studio Mobile, and no ownership of them is claimed.**
+Se reconoce y agradece el trabajo de los creadores originales de esos recursos y de **PS4 Theme Creator**. Se mantienen estos elementos por su utilidad como recursos de referencia y personalización dentro de una herramienta comunitaria. **No se presentan como creaciones propias de PS4 Theme Studio Mobile ni se reclama su propiedad.**
 
-Their inclusion and this acknowledgment do not mean that these assets are covered by an open license, nor do they replace permission from their rights holders where such permission is required. No express license authorizing their redistribution has been verified. Rights to the original assets, names, logos, icons and trademarks remain with their respective owners. If you are a rights holder and believe any of these materials should be modified or removed, please contact the repository maintainer so the matter can be reviewed.
+La inclusión de estos recursos y este reconocimiento no constituyen una afirmación de que estén bajo una licencia abierta, ni sustituyen el permiso de sus titulares cuando sea necesario. No se ha podido verificar una licencia expresa que autorice su redistribución. Los derechos sobre los recursos originales, nombres, logotipos, iconos y marcas continúan perteneciendo a sus respectivos titulares. Si eres titular de alguno de estos materiales y consideras que su inclusión debe modificarse o retirarse, puedes contactar al mantenedor del repositorio para revisar el caso.
 
-**PS4 Theme Studio Mobile is an independent, unofficial project.** It is not affiliated with, sponsored by or endorsed by Sony Interactive Entertainment. “PlayStation” and “PS4”, along with their logos and trademarks, belong to their respective owners.
+**PS4 Theme Studio Mobile es un proyecto independiente y no oficial.** No está afiliado, patrocinado ni respaldado por Sony Interactive Entertainment. “PlayStation” y “PS4”, así como sus logotipos y marcas, pertenecen a sus respectivos titulares.
 
-## Licenses
+## Licencias
 
-No single license is declared for every file in this repository because it contains components under different licenses as well as assets whose provenance/license has not been confirmed. Read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and retain all included notices before redistributing or modifying the project.
+No se declara una licencia global para todos los archivos del repositorio porque contiene componentes con licencias distintas y assets de procedencia/licencia no confirmadas. Lee [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y conserva todos los avisos incluidos antes de redistribuir o modificar el proyecto.
 
-## Main project structure
+## Estructura principal
 
-- `app/` — Android application, resources, Kotlin/Java code, JNI and ARM64 libraries.
-- `audio-engine/` — source code, notices and validation for the ATRAC9/KVAG encoder.
-- `tests/` — tests and native build scripts.
-- `tools/` — project validation tools.
-- `docs/` — technical documentation and development history.
-
----
-
-**Documentación en español:** [README.md](README.md) · [Instrucciones de compilación (español)](BUILDING_ES.md)
+- `app/` — aplicación Android, recursos, código Kotlin/Java, JNI y bibliotecas ARM64.
+- `audio-engine/` — fuente, avisos y validación del codificador ATRAC9/KVAG.
+- `tests/` — pruebas y scripts de compilación nativa.
+- `tools/` — verificadores del proyecto.
+- `ref/` — fixtures binarios de referencia usados por validaciones del formato.
+- `docs/` — documentación técnica e historial de etapas.

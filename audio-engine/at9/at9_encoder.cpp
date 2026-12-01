@@ -86,7 +86,7 @@ const int QIDX[31] = {0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56,
 const int CBI[30] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
                      3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
 
-const int STEREO_BITRATES[] = {72, 96, 120, 144, 168, 192};
+const int STEREO_BITRATES[] = {72, 96, 120, 144};
 const int MONO_BITRATES[] = {36, 48, 60, 72, 84, 96, 120, 144};
 
 constexpr int D_MIN = -40, D_MAX = 50, D_SPAN = D_MAX - D_MIN + 1;

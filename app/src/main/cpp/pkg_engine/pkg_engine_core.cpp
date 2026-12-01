@@ -1,6 +1,7 @@
 #include "pkg_engine_core.h"
 #include "pkg_engine_crypto.h"
 #include "pfs_external_pipeline.h"
+#include "theme_semantic_validator.h"
 
 #include <algorithm>
 #include <array>
@@ -664,8 +665,12 @@ std::vector<uint8_t> build_theme_inner_pfs_image(const fs::path& root) {
         throw std::runtime_error("Falta theme.xml en la raíz del tema.");
     if (!fs::is_regular_file(root / "sce_sys" / "param.sfo"))
         throw std::runtime_error("Falta sce_sys/param.sfo.");
-    if (!fs::is_directory(root / "texture") || !fs::is_directory(root / "sound"))
-        throw std::runtime_error("El tema requiere las carpetas texture/ y sound/.");
+    if (!fs::is_directory(root / "texture"))
+        throw std::runtime_error("El tema requiere la carpeta texture/.");
+    const bool home_music_enabled =
+        themepkg::semantic::home_bgm_enabled_from_project(root.string());
+    if (home_music_enabled && !fs::is_directory(root / "sound"))
+        throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
     validate_theme_sfo(root, "");
 
     const fs::path home_a = root / "texture/background/background_home.png";
@@ -1123,8 +1128,10 @@ std::string generate_theme_gp4(const std::string& root_arg,
         validate_metadata_png(root / "sce_sys" / "icon0.png", "ICON0_PNG");
         if (!fs::is_directory(root / "texture"))
             throw std::runtime_error("Falta la carpeta texture/.");
-        if (!fs::is_directory(root / "sound"))
-            throw std::runtime_error("Falta la carpeta sound/.");
+        const bool home_music_enabled =
+            themepkg::semantic::home_bgm_enabled_from_project(root.string());
+        if (home_music_enabled && !fs::is_directory(root / "sound"))
+            throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
         validate_theme_sfo(root, content_id);
 
         // Both system backgrounds are mandatory. Accept either editable source
