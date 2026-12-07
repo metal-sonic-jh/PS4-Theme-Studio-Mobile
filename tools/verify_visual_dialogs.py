@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for palette-aware native dialogs in PS4 Theme Studio Mobile 1.00."""
+"""Static checks for palette-aware native dialogs in PS4 Theme Studio Mobile 1.02."""
 from pathlib import Path
 import sys
 

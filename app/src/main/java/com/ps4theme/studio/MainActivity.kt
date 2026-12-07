@@ -60,8 +60,8 @@ import com.ps4theme.studio.audio.Mp3ToVagpConverter
 import com.ps4theme.studio.audio.NativeVagEngine
 
 /**
- * PS4 Theme Studio Mobile 1.01 static theme editor.
- * Preserves the 0.2.6 XMB preview and migrates projects into Download/Theme Studio Files/theme files.
+ * PS4 Theme Studio Mobile 1.02 static theme editor.
+ * Preserves the legacy XMB preview and migrates projects into Download/Theme Studio Files/theme files.
  * Imports prepared ATRAC9/VAG assets and restores the native KVAG-to-ATRAC9 converter.
  * The native audio converter handles KVAG/IMA SSI music sources. The package engine also exports a structurally/digest-verified debug fPKG candidate; this is not a Sony retail-signed package or an installation guarantee.
  */
@@ -83,7 +83,7 @@ class MainActivity : Activity() {
         private const val MAX_BACKGROUND_BYTES = 30L * 1024L * 1024L
         private const val MAX_SOUND_BYTES = 100L * 1024L * 1024L
         private const val MAX_AUDIO_OUTPUT_BYTES = 64L * 1024L * 1024L
-        private const val APP_VERSION = "1.01"
+        private const val APP_VERSION = "1.02"
         private const val DEFAULT_PROVIDER = "PS4 Theme Studio"
         private val CONTENT_ASSET_KEYS = listOf(
             "content_browser", "content_disc", "content_discoverlay", "content_folder", "content_gallery",
@@ -154,13 +154,25 @@ class MainActivity : Activity() {
         val originalHeight: Int
     )
 
+    private data class PixelArtRenderResult(
+        val bitmap: Bitmap,
+        val multiplier: Int,
+        val sourceCropWidth: Int,
+        val sourceCropHeight: Int
+    )
+
     /** Interactive crop viewport: drag to pan and pinch/slider to zoom. */
     private inner class ImageCropViewport(
         context: android.content.Context,
         private val bitmap: Bitmap,
-        private val targetAspect: Float
+        private val targetAspect: Float,
+        private val preservePixelArt: Boolean
     ) : View(context) {
-        private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private var pixelArtMode = preservePixelArt
+        private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or (if (preservePixelArt) 0 else Paint.FILTER_BITMAP_FLAG)).apply {
+            isFilterBitmap = !preservePixelArt
+            isAntiAlias = !preservePixelArt
+        }
         private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE; style = Paint.Style.STROKE; strokeWidth = dp(2).toFloat()
         }
@@ -206,10 +218,8 @@ class MainActivity : Activity() {
         private fun constrainOffsets() {
             val sw = scaledWidth(); val sh = scaledHeight()
             val centerX = (width - sw) / 2f; val centerY = (height - sh) / 2f
-            offsetX = offsetX.coerceIn(width - sw, 0f)
-            offsetY = offsetY.coerceIn(height - sh, 0f)
-            if (sw <= width) offsetX = centerX
-            if (sh <= height) offsetY = centerY
+            offsetX = if (sw <= width) centerX else offsetX.coerceIn(width - sw, 0f)
+            offsetY = if (sh <= height) centerY else offsetY.coerceIn(height - sh, 0f)
         }
         fun setZoomFromSlider(progress: Int) {
             zoom = 1f + (progress.coerceIn(0, 100) / 100f) * (maxZoom - minZoom)
@@ -220,13 +230,27 @@ class MainActivity : Activity() {
             }
         }
         fun zoomProgress(): Int = (((zoom - minZoom) / (maxZoom - minZoom)) * 100f).toInt()
+        fun setPixelArtMode(enabled: Boolean) {
+            pixelArtMode = enabled
+            imagePaint.isFilterBitmap = !enabled
+            imagePaint.isAntiAlias = !enabled
+            invalidate()
+        }
         fun centerImage() { zoom = 1f; offsetX = (width - scaledWidth()) / 2f; offsetY = (height - scaledHeight()) / 2f; invalidate() }
         fun cropRect(): RectF {
+            require(bitmap.width > 0 && bitmap.height > 0) { "La imagen de origen no tiene dimensiones válidas." }
             val scale = baseScale() * zoom
-            val left = (-offsetX / scale).coerceIn(0f, bitmap.width.toFloat())
-            val top = (-offsetY / scale).coerceIn(0f, bitmap.height.toFloat())
-            val right = ((width - offsetX) / scale).coerceIn(left + 1f, bitmap.width.toFloat())
-            val bottom = ((height - offsetY) / scale).coerceIn(top + 1f, bitmap.height.toFloat())
+            require(scale.isFinite() && scale > 0f) { "No se pudo calcular la escala del recorte." }
+            // Keep the starting edge at least one source pixel before the image end.
+            // Otherwise coerceIn(left + 1, width) receives min > max for a 1px edge.
+            val maxLeft = (bitmap.width - 1).toFloat()
+            val maxTop = (bitmap.height - 1).toFloat()
+            val left = (-offsetX / scale).takeIf { it.isFinite() }?.coerceIn(0f, maxLeft) ?: 0f
+            val top = (-offsetY / scale).takeIf { it.isFinite() }?.coerceIn(0f, maxTop) ?: 0f
+            val rightValue = ((width - offsetX) / scale).takeIf { it.isFinite() } ?: bitmap.width.toFloat()
+            val bottomValue = ((height - offsetY) / scale).takeIf { it.isFinite() } ?: bitmap.height.toFloat()
+            val right = rightValue.coerceIn(left + 1f, bitmap.width.toFloat())
+            val bottom = bottomValue.coerceIn(top + 1f, bitmap.height.toFloat())
             return RectF(left, top, right, bottom)
         }
         override fun onDraw(canvas: Canvas) {
@@ -456,7 +480,7 @@ class MainActivity : Activity() {
         val languages = supportedLanguages()
         val current = preferences().getString(KEY_APP_LANGUAGE, suggested ?: "es") ?: "es"
         val selected = languages.indexOfFirst { it.first == current }.coerceAtLeast(0)
-        val builder = dialogBuilder().setTitle(if (firstLaunch) "Choose app language / Elegir idioma" else tr("Idioma de la aplicación"))
+        val builder = dialogBuilder().setTitle(if (firstLaunch) tr("Elegir idioma") else tr("Idioma de la aplicación"))
             .setSingleChoiceItems(languages.map { it.second }.toTypedArray(), selected) { dialog, which ->
                 preferences().edit().putString(KEY_APP_LANGUAGE, languages[which].first).apply()
                 dialog.dismiss()
@@ -480,29 +504,36 @@ class MainActivity : Activity() {
         val lang = preferences().getString(KEY_APP_LANGUAGE, "es") ?: "es"
         if (lang == "es" || text.isEmpty()) return text
         val languages = localizationCatalog.optJSONObject("languages") ?: return text
-        val dictionary = languages.optJSONObject(lang) ?: return text
-        val exact = dictionary.optString(text, "")
+        val dictionary = languages.optJSONObject(lang) ?: JSONObject()
+        val englishDictionary = languages.optJSONObject("en") ?: JSONObject()
+        val exact = dictionary.optString(text, "").ifEmpty { englishDictionary.optString(text, "") }
         if (exact.isNotEmpty()) return exact
 
         // Dynamic messages can combine variable values with complete UI phrases.
-        // Translate embedded catalog phrases first, then shorter dynamic fragments.
+        // Try the selected language first, then English so newly added/error paths
+        // never silently fall back to Spanish in a translated interface.
         var translated = text
-        val phraseKeys = mutableListOf<String>()
-        val phraseIterator = dictionary.keys()
-        while (phraseIterator.hasNext()) phraseKeys.add(phraseIterator.next())
-        for (key in phraseKeys.filter { it.length >= 8 && it.any(Char::isWhitespace) }.sortedByDescending { it.length }) {
-            val replacement = dictionary.optString(key, "")
-            if (replacement.isNotEmpty()) translated = translated.replace(key, replacement)
+        for (source in listOf(dictionary, englishDictionary)) {
+            val phraseKeys = mutableListOf<String>()
+            val phraseIterator = source.keys()
+            while (phraseIterator.hasNext()) phraseKeys.add(phraseIterator.next())
+            for (key in phraseKeys.filter { it.length >= 8 && it.any(Char::isWhitespace) }.sortedByDescending { it.length }) {
+                val replacement = source.optString(key, "")
+                if (replacement.isNotEmpty()) translated = translated.replace(key, replacement)
+            }
         }
 
-        // Keep filenames, sizes, paths, and native error details intact.
-        val fragments = localizationCatalog.optJSONObject("fragments")?.optJSONObject(lang) ?: return translated
-        val keys = mutableListOf<String>()
-        val iterator = fragments.keys()
-        while (iterator.hasNext()) keys.add(iterator.next())
-        for (key in keys.sortedByDescending { it.length }) {
-            val replacement = fragments.optString(key, "")
-            if (replacement.isNotEmpty()) translated = translated.replace(key, replacement)
+        // Keep filenames, sizes, paths, and native error details intact while
+        // translating their surrounding explanatory text.
+        val allFragments = localizationCatalog.optJSONObject("fragments") ?: JSONObject()
+        for (source in listOf(allFragments.optJSONObject(lang) ?: JSONObject(), allFragments.optJSONObject("en") ?: JSONObject())) {
+            val keys = mutableListOf<String>()
+            val iterator = source.keys()
+            while (iterator.hasNext()) keys.add(iterator.next())
+            for (key in keys.sortedByDescending { it.length }) {
+                val replacement = source.optString(key, "")
+                if (replacement.isNotEmpty()) translated = translated.replace(key, replacement)
+            }
         }
         return translated
     }
@@ -662,7 +693,8 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(0, dp(43), 1f).apply { leftMargin = dp(5) })
             page.addView(quickActions, top(15))
             page.addView(sectionTitle("MIS TEMAS"), top(22))
-            page.addView(label("${projects.size} ${if (projects.size == 1) "tema guardado" else "temas guardados"}", 12, palette().muted), top(5))
+            val savedThemeLabel = if (projects.size == 1) tr("tema guardado") else tr("temas guardados")
+            page.addView(label("${projects.size} $savedThemeLabel", 12, palette().muted), top(5))
             page.addView(actionButton("↻  Recargar temas", false) { showHome() }, top(7))
             for (project in projects) {
                 val manifest = readManifest(project)
@@ -968,7 +1000,7 @@ class MainActivity : Activity() {
     private fun extractBundledResources(destination: File): Int {
         val root = destination.canonicalFile
         var fileCount = 0
-        assets.open("ps4_theme_studio_resources_1.00.zip").use { raw ->
+        assets.open("ps4_theme_studio_resources.zip").use { raw ->
             ZipInputStream(java.io.BufferedInputStream(raw)).use { zip ->
                 val buffer = ByteArray(16 * 1024)
                 while (true) {
@@ -1073,7 +1105,7 @@ class MainActivity : Activity() {
             heading = "VAG Music Theme",
             description = "Este convertidor crea KVAG para música de fondo. El formato VAGp de navegación no se admite aquí. Para instalar la música en un tema, abre el editor y usa VAG → AT9.",
             profile = "KVAG · IMA SSI · 44.1 kHz · estéreo",
-            stored = "${files.size} archivos",
+            stored = "${files.size} ${tr("archivos")}",
             action = "＋  Seleccionar MP3",
             accent = 0xFFFFC857.toInt()
         ) { launchMp3Picker() }, top(12))
@@ -1139,7 +1171,7 @@ class MainActivity : Activity() {
             heading = "Convertidor VAGp",
             description = "Selecciona varios MP3 y conviértelos en archivos independientes para los sonidos de la interfaz. No genera KVAG ni ATRAC9.",
             profile = "VAGp · HEVAG · 48 kHz · estéreo",
-            stored = "${files.size} archivos",
+            stored = "${files.size} ${tr("archivos")}",
             action = "＋  Seleccionar uno o varios MP3",
             accent = 0xFF58D6FF.toInt()
         ) { launchNavigationMp3Picker() }, top(12))
@@ -1268,7 +1300,7 @@ class MainActivity : Activity() {
                 .put("imports", JSONArray())
                 .put("packageMetadata", packageMetadata)
                 .put("editorAssets", JSONObject())
-                .put("packageImages", JSONObject().put("iconMode", "auto").put("demoMode", "home"))
+                .put("packageImages", JSONObject().put("iconMode", "pending").put("demoMode", "pending"))
             File(project, "project.json").writeText(manifest.toString(2), Charsets.UTF_8)
 
             // Generate a genuine PSF 1.1 metadata file when the native engine is available.
@@ -1351,6 +1383,10 @@ class MainActivity : Activity() {
             chooseThemeAsset(ThemeAssetTarget("background_functions", "texture/background", "Fondo de funciones", "1920 × 1080 px", 1920, 1080, ImageFitMode.CENTER_CROP, fileName = "functionscreen"))
         }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(4) })
         backgroundControls.addView(bgButtons, top(5))
+        backgroundBody.addView(label(
+            "Los fondos principal y de funciones son opcionales. Para compilar un tema, solo necesitas configurar PIC1_PNG e ICON0_PNG.",
+            11, palette().muted
+        ), top(5))
         backgroundBody.addView(backgroundControls, top(5))
 
         // PS4 system colors are stored in theme.xml and travel unchanged into the GP4/PFS/PKG.
@@ -1410,48 +1446,34 @@ class MainActivity : Activity() {
         )
         page.addView(packagePanel, top(8))
         val packageImages = manifest.optJSONObject("packageImages") ?: JSONObject()
-        val iconMode = packageImages.optString("iconMode", "auto")
-        val demoMode = packageImages.optString("demoMode", "home")
+        val iconMode = packageImages.optString("iconMode", "pending")
+        val demoMode = packageImages.optString("demoMode", "pending")
         val iconFile = File(project, "sce_sys/icon0.png")
         val demoFile = File(project, "sce_sys/pic1.png")
 
         packageBody.addView(infoCard(
             "Icono del tema · ICON0_PNG",
             if (iconMode == "custom" && iconFile.isFile)
-                "Personalizado · ${packageImages.optString("iconSourceName", "imagen seleccionada")} · ${iconFile.length()} bytes · 512 × 512 px"
-            else if (iconMode == "custom")
-                "Personalizado · falta sce_sys/icon0.png; vuelve a elegir la imagen."
+                "Configurado · ${packageImages.optString("iconSourceName", "imagen seleccionada")} · ${iconFile.length()} bytes · 512 × 512 px"
             else
-                "Automático · se generará desde el fondo principal · 512 × 512 px"
+                "Pendiente · selecciona y encuadra una imagen para ICON0_PNG (512 × 512 px)."
         ), top(8))
-        val iconButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        iconButtons.addView(actionButton("Elegir foto como icono", true) {
+        packageBody.addView(actionButton("Elegir imagen para ICON0_PNG", true) {
             confirmPackageImageSelection(PICK_THEME_ICON)
-        }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { rightMargin = dp(4) })
-        iconButtons.addView(actionButton("Usar automático", false) {
-            setPackageImageMode(project, "iconMode", "auto")
-        }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(4) })
-        packageBody.addView(iconButtons, top(5))
+        }, top(5))
 
         packageBody.addView(infoCard(
             "Imagen de demostración · PIC1_PNG",
             if (demoMode == "custom" && demoFile.isFile)
-                "Personalizada · ${packageImages.optString("demoSourceName", "imagen seleccionada")} · ${demoFile.length()} bytes · 1920 × 1080 px"
-            else if (demoMode == "custom")
-                "Personalizada · falta sce_sys/pic1.png; vuelve a elegir la imagen."
+                "Configurada · ${packageImages.optString("demoSourceName", "imagen seleccionada")} · ${demoFile.length()} bytes · 1920 × 1080 px"
             else
-                "Por defecto · utiliza el fondo del menú principal · 1920 × 1080 px"
+                "Pendiente · selecciona y encuadra una imagen para PIC1_PNG (1920 × 1080 px)."
         ), top(10))
-        val demoButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        demoButtons.addView(actionButton("Elegir imagen personalizada", true) {
+        packageBody.addView(actionButton("Elegir imagen para PIC1_PNG", true) {
             confirmPackageImageSelection(PICK_DEMO_IMAGE)
-        }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { rightMargin = dp(4) })
-        demoButtons.addView(actionButton("Usar fondo principal", false) {
-            setPackageImageMode(project, "demoMode", "home")
-        }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(4) })
-        packageBody.addView(demoButtons, top(5))
+        }, top(5))
         packageBody.addView(label(
-            "Tamaño mínimo obligatorio: icono 512 × 512 px; demostración 1920 × 1080 px. Los fondos principales y de funciones se amplían automáticamente si son pequeños; los iconos y la imagen de demostración conservan sus requisitos mínimos. También puedes usar una captura de pantalla de tu PS4 transferida al teléfono.",
+            "Ambas imágenes son obligatorias para compilar. Se aceptan imágenes de cualquier tamaño, incluso pixel art: podrás ampliarlas, moverlas, acercarlas y elegir el recorte que se guardará. PIC1_PNG también actualiza texture/preview.png.",
             11, palette().muted
         ), top(6))
 
@@ -1477,7 +1499,7 @@ class MainActivity : Activity() {
             else
                 "Pendiente · selecciona un archivo .${target.extension}"
             audioBody.addView(infoCard(
-                "${target.title} · ${target.outputName}",
+                "${tr(target.title)} · ${target.outputName}",
                 if (installed.isFile) "Configurado · ${installed.length()} bytes" else pendingText
             ), top(8))
             val soundButtons = LinearLayout(this).apply {
@@ -1564,8 +1586,8 @@ class MainActivity : Activity() {
         val provider = metadata.optString("provider", DEFAULT_PROVIDER).ifBlank { DEFAULT_PROVIDER }
         val sfoFile = File(project, "sce_sys/param.sfo")
         identityBody.addView(infoCard(
-            "Identificador y creador",
-            "Title ID: $titleId\nContent ID: $contentId\nCreador / Provider: $provider"
+            tr("Identificador y creador"),
+            "${tr("Title ID")}: $titleId\n${tr("Content ID")}: $contentId\n${tr("Creador / Provider")}: $provider"
         ), top(8))
         identityBody.addView(actionButton("Editar ID y nombre del creador", true) { showThemeIdentityDialog(project) }, top(10))
         identityBody.addView(infoCard(
@@ -1832,7 +1854,8 @@ class MainActivity : Activity() {
                 if (assetKey == "content_disc") showDiscAssetChoice()
                 else themeAssetTargetFor(assetKey)?.let { chooseThemeAsset(it) }
             }
-            contentDescription = tr(if (assetKey == "content_disc") "Cambiar icono y capa del disco" else "Cambiar imagen: $caption")
+            contentDescription = if (assetKey == "content_disc") tr("Cambiar icono y capa del disco")
+                else "${tr("Cambiar imagen: ")}${tr(caption)}"
         }
         val iconBox = FrameLayout(this).apply {
             background = GradientDrawable().apply {
@@ -1984,9 +2007,11 @@ class MainActivity : Activity() {
 
     /** Decode with sampling so large gallery photos do not exhaust the phone's RAM. */
     private fun decodeGalleryBitmap(file: File, targetWidth: Int, targetHeight: Int): DecodedGalleryImage {
+        require(targetWidth > 0 && targetHeight > 0) { "El tamaño de salida de la imagen no es válido." }
+        if (!file.isFile || file.length() <= 0L) throw IllegalStateException("El archivo de imagen no existe o está vacío.")
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("El archivo seleccionado no contiene una imagen válida.")
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("El archivo seleccionado no contiene una imagen válida o usa un formato no compatible.")
 
         val originalWidth = bounds.outWidth
         val originalHeight = bounds.outHeight
@@ -2003,7 +2028,16 @@ class MainActivity : Activity() {
             cropHeight = cropWidth / targetAspect
         }
         var sample = 1
-        while (cropWidth / (sample * 2) >= targetWidth && cropHeight / (sample * 2) >= targetHeight) sample *= 2
+        // Keep enough detail for the target crop where possible, but also cap the
+        // decoded full image. Very wide/tall panoramas otherwise bypass crop-based
+        // sampling and can allocate hundreds of MiB before the user can crop them.
+        val maxDecodedPixels = 12_000_000L
+        while (cropWidth / (sample.toDouble() * 2.0) >= targetWidth &&
+            cropHeight / (sample.toDouble() * 2.0) >= targetHeight) sample *= 2
+        while ((originalWidth.toLong() / sample) * (originalHeight.toLong() / sample) > maxDecodedPixels) {
+            if (sample > (1 shl 29)) throw IllegalStateException("La resolución de la imagen es demasiado grande para este dispositivo.")
+            sample *= 2
+        }
 
         val decoded = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply {
             inSampleSize = sample
@@ -2019,7 +2053,8 @@ class MainActivity : Activity() {
         targetHeight: Int,
         title: String,
         onCancel: () -> Unit = {},
-        onApply: (Bitmap) -> Unit
+        preservePixelArt: Boolean = false,
+        onApply: (Bitmap, Boolean) -> Unit
     ) {
         val aspect = targetWidth.toFloat() / targetHeight.toFloat()
         val availableWidthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 72
@@ -2033,7 +2068,7 @@ class MainActivity : Activity() {
         } else {
             minOf(320, availableWidthDp).coerceAtLeast(220)
         }
-        val viewport = ImageCropViewport(this, source, aspect).apply {
+        val viewport = ImageCropViewport(this, source, aspect, preservePixelArt).apply {
             layoutParams = LinearLayout.LayoutParams(dp(previewWidth), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 if (isPhonePreview) gravity = android.view.Gravity.CENTER_HORIZONTAL
             }
@@ -2044,9 +2079,22 @@ class MainActivity : Activity() {
             }
         }
         val hint = TextView(this).apply {
-            text = tr("Arrastra la imagen para cambiar la posición. Pellizca con dos dedos para acercar o alejar. Todo lo que queda dentro del marco se conservará.")
+            text = tr("Arrastra la imagen para cambiar la posición. Pellizca con dos dedos para acercar o alejar. Todo lo que queda dentro del marco se conservará.") +
+                "\n" + tr("El modo pixel art ajusta el recorte a la cuadrícula de píxeles y amplía cada píxel en bloques uniformes, sin interpolación.")
             setTextColor(palette().muted); textSize = 12f
         }
+        val autoPixelArt = preservePixelArt || (
+            source.width <= targetWidth && source.height <= targetHeight &&
+                maxOf(source.width, source.height) <= 1024
+            )
+        val pixelArtToggle = CheckBox(this).apply {
+            text = tr("Pixel art: duplicar píxeles (escala entera)")
+            isChecked = autoPixelArt
+            setTextColor(palette().text)
+            buttonTintList = ColorStateList.valueOf(palette().accent)
+        }
+        viewport.setPixelArtMode(autoPixelArt)
+        pixelArtToggle.setOnCheckedChangeListener { _, checked -> viewport.setPixelArtMode(checked) }
         val zoomLabel = TextView(this).apply { text = tr("Zoom"); setTextColor(palette().text) }
         val zoomBar = SeekBar(this).apply {
             max = 100
@@ -2070,6 +2118,7 @@ class MainActivity : Activity() {
             }
             addView(viewport)
             addView(hint)
+            addView(pixelArtToggle)
             addView(zoomLabel)
             addView(zoomBar)
         }
@@ -2079,27 +2128,168 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar") { _, _ -> onCancel() }
             .setNeutralButton("Restablecer") { _, _ -> viewport.centerImage(); zoomBar.progress = 0 }
             .setPositiveButton("Usar este recorte") { _, _ ->
-                val crop = viewport.cropRect()
-                val left = crop.left.toInt().coerceIn(0, source.width - 1)
-                val top = crop.top.toInt().coerceIn(0, source.height - 1)
-                val right = crop.right.coerceAtMost(source.width.toFloat()).toInt().coerceAtLeast(left + 1)
-                val bottom = crop.bottom.coerceAtMost(source.height.toFloat()).toInt().coerceAtLeast(top + 1)
-                val raw = Bitmap.createBitmap(source, left, top, right - left, bottom - top)
-                val output = Bitmap.createScaledBitmap(raw, targetWidth, targetHeight, true)
-                if (raw !== source) raw.recycle()
-                onApply(output)
+                var output: Bitmap? = null
+                try {
+                    val crop = viewport.cropRect()
+                    val left = kotlin.math.floor(crop.left).toInt().coerceIn(0, source.width - 1)
+                    val top = kotlin.math.floor(crop.top).toInt().coerceIn(0, source.height - 1)
+                    val right = kotlin.math.ceil(crop.right).toInt().coerceIn(left + 1, source.width)
+                    val bottom = kotlin.math.ceil(crop.bottom).toInt().coerceIn(top + 1, source.height)
+                    val pixelArtEnabled = pixelArtToggle.isChecked
+                    val pixelArtResult = if (pixelArtEnabled) {
+                        renderPixelPerfectCrop(source, crop, targetWidth, targetHeight)
+                    } else null
+                    output = pixelArtResult?.bitmap ?: run {
+                        val raw = Bitmap.createBitmap(source, left, top, right - left, bottom - top)
+                        try {
+                            Bitmap.createScaledBitmap(raw, targetWidth, targetHeight, true)
+                                ?: throw IllegalStateException("Android no pudo generar la imagen recortada.")
+                        } finally {
+                            if (raw !== source && !raw.isRecycled) raw.recycle()
+                        }
+                    }
+                    val resultBitmap = output ?: throw IllegalStateException("No se generó la imagen recortada.")
+                    onApply(resultBitmap, pixelArtEnabled)
+                    output = null // Ownership passes to the caller, which saves and recycles it.
+                    if (pixelArtResult != null) {
+                        val scaleMessage = if (pixelArtResult.multiplier >= 1) {
+                            "${tr("Escala pixel art:")} ×${pixelArtResult.multiplier} (${pixelArtResult.sourceCropWidth} × ${pixelArtResult.sourceCropHeight} → ${targetWidth} × ${targetHeight})"
+                        } else {
+                            "${tr("Ajuste pixel art por vecino más cercano:")} (${pixelArtResult.sourceCropWidth} × ${pixelArtResult.sourceCropHeight} → ${targetWidth} × ${targetHeight})"
+                        }
+                        toast(scaleMessage)
+                    }
+                } catch (e: OutOfMemoryError) {
+                    output?.takeUnless { it.isRecycled }?.recycle()
+                    toast("No hay memoria suficiente para procesar esta imagen. Prueba con una imagen más pequeña.")
+                } catch (e: Exception) {
+                    output?.takeUnless { it.isRecycled }?.recycle()
+                    toast("No se pudo procesar el recorte: ${e.message ?: "error de imagen"}")
+                }
             }
             .setOnCancelListener { onCancel() }
             .show()
     }
 
     /**
+     * Enlarge low-resolution pixel art by an integer multiplier. Each source pixel is
+     * rendered as a uniform N×N block and centered in the exact PS4 slot.
+     * Rendering is done directly into the final-size bitmap to avoid huge intermediates.
+     */
+    private fun renderPixelPerfectCrop(
+        source: Bitmap,
+        selected: RectF,
+        targetWidth: Int,
+        targetHeight: Int
+    ): PixelArtRenderResult {
+        require(source.width > 0 && source.height > 0 && targetWidth > 0 && targetHeight > 0)
+        val selectionLeft = kotlin.math.floor(selected.left).toInt().coerceIn(0, source.width - 1)
+        val selectionTop = kotlin.math.floor(selected.top).toInt().coerceIn(0, source.height - 1)
+        val selectionRight = kotlin.math.ceil(selected.right).toInt().coerceIn(selectionLeft + 1, source.width)
+        val selectionBottom = kotlin.math.ceil(selected.bottom).toInt().coerceIn(selectionTop + 1, source.height)
+        val availableWidth = selectionRight - selectionLeft
+        val availableHeight = selectionBottom - selectionTop
+
+        // Keep as much of the user's crop as possible. Choose the largest whole-pixel
+        // rectangle whose aspect ratio is closest to the destination, then use the
+        // largest integer multiplier that fits. This avoids throwing away artwork just
+        // to force an exact target fill (e.g. 100x100 -> 500x500 inside a 512x512 slot).
+        val targetAspect = targetWidth.toDouble() / targetHeight.toDouble()
+        val candidates = ArrayList<Pair<Int, Int>>(2)
+        val heightAtWidth = kotlin.math.floor(availableWidth / targetAspect).toInt()
+        if (heightAtWidth in 1..availableHeight) candidates.add(availableWidth to heightAtWidth)
+        val widthAtHeight = kotlin.math.floor(availableHeight * targetAspect).toInt()
+        if (widthAtHeight in 1..availableWidth) candidates.add(widthAtHeight to availableHeight)
+        val chosen = candidates.minWithOrNull(
+            compareBy<Pair<Int, Int>> { kotlin.math.abs(kotlin.math.ln((it.first.toDouble() / it.second) / targetAspect)) }
+                .thenByDescending { it.first.toLong() * it.second.toLong() }
+        ) ?: (availableWidth to availableHeight)
+        var cropWidth = chosen.first
+        var cropHeight = chosen.second
+        var multiplier = kotlin.math.floor(minOf(
+            targetWidth.toDouble() / cropWidth,
+            targetHeight.toDouble() / cropHeight
+        )).toInt().coerceAtLeast(0)
+
+        val selectedCenterX = (selectionLeft + selectionRight) / 2.0
+        val selectedCenterY = (selectionTop + selectionBottom) / 2.0
+        if (multiplier == 0) {
+            // Some source/target aspect combinations cannot fill the slot with square,
+            // integer-sized pixel blocks. Choose the closest whole-pixel crop and leave
+            // a small transparent margin rather than distorting or blurring the pixels.
+            val targetAspect = targetWidth.toDouble() / targetHeight.toDouble()
+            val candidates = ArrayList<Pair<Int, Int>>(2)
+            val heightAtWidth = (availableWidth / targetAspect).toInt()
+            if (heightAtWidth in 1..availableHeight) candidates.add(availableWidth to heightAtWidth)
+            val widthAtHeight = (availableHeight * targetAspect).toInt()
+            if (widthAtHeight in 1..availableWidth) candidates.add(widthAtHeight to availableHeight)
+            val chosen = candidates.minWithOrNull(
+                compareBy<Pair<Int, Int>> { kotlin.math.abs(kotlin.math.ln((it.first.toDouble() / it.second) / targetAspect)) }
+                    .thenByDescending { it.first * it.second }
+            ) ?: (availableWidth to availableHeight)
+            cropWidth = chosen.first
+            cropHeight = chosen.second
+            multiplier = kotlin.math.floor(minOf(
+                targetWidth.toDouble() / cropWidth,
+                targetHeight.toDouble() / cropHeight
+            )).toInt().coerceAtLeast(0)
+        }
+
+        val left = (selectedCenterX - cropWidth / 2.0).toInt().coerceIn(0, source.width - cropWidth)
+        val top = (selectedCenterY - cropHeight / 2.0).toInt().coerceIn(0, source.height - cropHeight)
+        val sourceRect = android.graphics.Rect(left, top, left + cropWidth, top + cropHeight)
+        val output = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        val paint = Paint().apply {
+            isAntiAlias = false
+            isFilterBitmap = false
+            isDither = false
+        }
+        if (multiplier >= 1) {
+            val drawWidth = cropWidth * multiplier
+            val drawHeight = cropHeight * multiplier
+            val destLeft = (targetWidth - drawWidth) / 2
+            val destTop = (targetHeight - drawHeight) / 2
+            val destinationRect = android.graphics.Rect(destLeft, destTop, destLeft + drawWidth, destTop + drawHeight)
+            canvas.drawBitmap(source, sourceRect, destinationRect, paint)
+        } else {
+            // Downscaling is only used when the selected source already exceeds the slot.
+            // It remains nearest-neighbour, so the mode never blends adjacent pixel colors.
+            canvas.drawBitmap(source, sourceRect, android.graphics.Rect(0, 0, targetWidth, targetHeight), paint)
+        }
+        return PixelArtRenderResult(output, multiplier, cropWidth, cropHeight)
+    }
+
+    /**
      * Creates an exact-size PNG. Backgrounds fill/crop to 16:9; icon art is contained
      * on a transparent square so edges and transparency are not cut off.
      */
-    private fun renderThemeImage(source: Bitmap, width: Int, height: Int, fitMode: ImageFitMode): Bitmap {
+    private fun renderThemeImage(
+        source: Bitmap,
+        width: Int,
+        height: Int,
+        fitMode: ImageFitMode,
+        preservePixelArt: Boolean = false
+    ): Bitmap {
         val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
+        if (preservePixelArt) {
+            // The primary crop uses an exact integer multiplier. Alternate-size slots
+            // (512→660 and 128→152) are not integer ratios, so fill/contain with nearest
+            // neighbour sampling instead of forcing scale=1 and leaving oversized margins.
+            val scale = if (fitMode == ImageFitMode.CENTER_CROP) {
+                maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
+            } else {
+                minOf(width.toFloat() / source.width, height.toFloat() / source.height)
+            }
+            val drawWidth = source.width * scale
+            val drawHeight = source.height * scale
+            val left = (width - drawWidth) / 2f
+            val top = (height - drawHeight) / 2f
+            val pixelPaint = Paint().apply { isAntiAlias = false; isFilterBitmap = false; isDither = false }
+            canvas.drawBitmap(source, null, RectF(left, top, left + drawWidth, top + drawHeight), pixelPaint)
+            return output
+        }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
         val scale = if (fitMode == ImageFitMode.CENTER_CROP) {
             maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
@@ -2176,12 +2366,8 @@ class MainActivity : Activity() {
         }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(sourceTemp.absolutePath, bounds)
-        val isThemeBackground = target.key == "background_home" || target.key == "background_functions"
-        if (!isThemeBackground && (bounds.outWidth < target.outputWidth || bounds.outHeight < target.outputHeight)) {
-            decoded.bitmap.recycle(); sourceTemp.delete()
-            throw IllegalStateException("La imagen mide ${bounds.outWidth} × ${bounds.outHeight}px. El mínimo requerido es ${target.outputWidth} × ${target.outputHeight}px; los iconos y otros recursos no se amplían automáticamente.")
-        }
-        showImageCropDialog(decoded.bitmap, target.outputWidth, target.outputHeight, "Encuadrar: ${target.title}", onCancel = { decoded.bitmap.recycle(); sourceTemp.delete(); pendingAssetTarget = null }) { cropped ->
+        val preservePixelArt = bounds.outWidth < target.outputWidth || bounds.outHeight < target.outputHeight
+        showImageCropDialog(decoded.bitmap, target.outputWidth, target.outputHeight, "${tr("Encuadrar:")} ${tr(target.title)}", onCancel = { decoded.bitmap.recycle(); sourceTemp.delete(); pendingAssetTarget = null }, preservePixelArt = preservePixelArt) { cropped, pixelArtEnabled ->
             val primaryName = "${target.fileName}.png"
             val primaryRelative = "${target.relativeDir}/$primaryName"
             val primaryFile = File(dir, primaryName)
@@ -2194,7 +2380,7 @@ class MainActivity : Activity() {
             try {
                 saveBitmapPng(cropped, primaryTemp)
                 if (target.alternateSuffix != null) {
-                    alternateBitmap = renderThemeImage(cropped, target.alternateWidth, target.alternateHeight, ImageFitMode.CONTAIN)
+                    alternateBitmap = renderThemeImage(cropped, target.alternateWidth, target.alternateHeight, ImageFitMode.CONTAIN, pixelArtEnabled)
                     saveBitmapPng(alternateBitmap, alternateTemp!!)
                 }
                 val previous = readManifest(project).optJSONObject("editorAssets")?.optJSONObject(target.key)
@@ -2401,43 +2587,20 @@ class MainActivity : Activity() {
 
     private fun confirmPackageImageSelection(requestCode: Int) {
         val isIcon = requestCode == PICK_THEME_ICON
-        val minimum = if (isIcon) "512 × 512 px" else "1920 × 1080 px"
+        val targetSize = if (isIcon) "512 × 512 px" else "1920 × 1080 px"
         val purposeTitle = if (isIcon) "Seleccionar icono del tema" else "Seleccionar imagen de demostración"
         dialogBuilder()
             .setTitle(purposeTitle)
             .setMessage(
-                "La imagen debe tener como mínimo $minimum. Las imágenes más pequeñas no se aceptan ni se amplían. " +
-                    if (isIcon) "A continuación podrás mover el encuadre cuadrado y ver una vista previa." else "A continuación podrás mover el encuadre 16:9 y ver una vista previa. Puedes elegir una captura de pantalla de PS4 que hayas transferido a este teléfono."
+                "${tr("Se aceptan imágenes grandes o pequeñas, incluidas imágenes pixel art. La aplicación las ajustará a")} $targetSize. " +
+                    tr("Después podrás mover y acercar la imagen para elegir exactamente el recorte que se guardará.")
             )
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Elegir imagen") { _, _ -> launchImagePicker(requestCode) }
             .show()
     }
 
-    private fun setPackageImageMode(project: File, modeKey: String, mode: String) {
-        try {
-            val manifest = readManifest(project)
-            val settings = manifest.optJSONObject("packageImages") ?: JSONObject()
-            settings.put(modeKey, mode)
-            val sourceKey = if (modeKey == "iconMode") "iconSourceName" else "demoSourceName"
-            if (mode != "custom") settings.remove(sourceKey)
-            manifest.put("packageImages", settings)
-                .put("updatedUtc", Instant.now().toString())
-            File(project, "project.json").writeText(manifest.toString(2), Charsets.UTF_8)
-            val filename = if (modeKey == "iconMode") "icon0.png" else "pic1.png"
-            val oldCustom = File(project, "sce_sys/$filename")
-            if (mode != "custom" && oldCustom.exists() && !oldCustom.delete()) {
-                throw IllegalStateException("No se pudo retirar la imagen personalizada anterior.")
-            }
-            openProject(project)
-            toast(if (modeKey == "iconMode") "El icono se generará automáticamente desde el fondo principal." else "La demostración utilizará el fondo del menú principal.")
-        } catch (e: Exception) {
-            toast("No se pudo cambiar el modo de imagen: ${e.message}")
-            openProject(project)
-        }
-    }
-
-    /** Imports a package metadata image without upscaling: source dimensions must meet PS4 minimums. */
+    /** Imports PIC1/ICON0 at their exact PS4 sizes; low-resolution and pixel-art inputs are supported. */
     private fun importPackageMetadataImage(project: File, uri: Uri, isIcon: Boolean) {
         val width = if (isIcon) 512 else 1920
         val height = if (isIcon) 512 else 1080
@@ -2451,120 +2614,160 @@ class MainActivity : Activity() {
         val outputTemp = File(sceSys, ".$filename.output.tmp")
         val destination = File(sceSys, filename)
         val backup = File(sceSys, ".$filename.backup.tmp")
+        val textureDir = File(project, "texture")
+        val preview = File(textureDir, "preview.png")
+        val previewTemp = File(textureDir, ".preview.png.pic1.tmp")
+        val previewBackup = File(textureDir, ".preview.png.pic1.backup.tmp")
         copySelectedImage(uri, sourceTemp)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(sourceTemp.absolutePath, bounds)
-        if (bounds.outWidth < width || bounds.outHeight < height) {
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             sourceTemp.delete()
-            throw IllegalStateException("La imagen mide ${bounds.outWidth} × ${bounds.outHeight}px. El mínimo requerido es ${width} × ${height}px; no se ampliará automáticamente.")
+            throw IllegalStateException("Android no pudo leer las dimensiones de la imagen seleccionada.")
         }
+        val preservePixelArt = bounds.outWidth < width || bounds.outHeight < height
         val decoded = try { decodeGalleryBitmap(sourceTemp, width, height) } catch (e: Exception) { sourceTemp.delete(); throw e }
-        showImageCropDialog(decoded.bitmap, width, height, if (isIcon) "Encuadrar ICON0 (512 × 512)" else "Encuadrar PIC1 (1920 × 1080)", onCancel = { decoded.bitmap.recycle(); sourceTemp.delete() }) { rendered ->
+        showImageCropDialog(
+            decoded.bitmap, width, height,
+            if (isIcon) "${tr("Encuadrar ICON0")} (512 × 512)" else "${tr("Encuadrar PIC1")} (1920 × 1080)",
+            onCancel = { decoded.bitmap.recycle(); sourceTemp.delete() },
+            preservePixelArt = preservePixelArt
+        ) { rendered, _ ->
+            var destinationBackedUp = false
+            var previewBackedUp = false
+            var destinationCommitted = false
+            var previewCommitted = false
             try {
                 saveBitmapPng(rendered, outputTemp)
                 verifySavedPng(outputTemp, width, height)
-                if (backup.exists()) backup.delete()
-                if (destination.exists() && !destination.renameTo(backup)) throw IllegalStateException("No se pudo proteger la imagen anterior.")
-                if (!outputTemp.renameTo(destination)) {
-                    if (backup.exists()) backup.renameTo(destination)
-                    throw IllegalStateException("No se pudo guardar $filename.")
+                if (!isIcon) {
+                    if (!textureDir.exists() && !textureDir.mkdirs())
+                        throw IllegalStateException("No se pudo crear la carpeta texture/ para sincronizar preview.png.")
+                    FileInputStream(outputTemp).use { input ->
+                        FileOutputStream(previewTemp, false).use { output ->
+                            input.copyTo(output)
+                            output.fd.sync()
+                        }
+                    }
+                    verifySavedPng(previewTemp, width, height)
                 }
-                try { verifySavedPng(destination, width, height) } catch (e: Exception) {
-                    destination.delete(); if (backup.exists()) backup.renameTo(destination); throw e
+                if (backup.exists() && !backup.delete()) throw IllegalStateException("No se pudo limpiar el respaldo anterior de $filename.")
+                if (destination.exists()) {
+                    if (!destination.renameTo(backup)) throw IllegalStateException("No se pudo proteger la imagen anterior.")
+                    destinationBackedUp = true
                 }
-                backup.delete()
+                if (!isIcon && preview.exists()) {
+                    if (previewBackup.exists() && !previewBackup.delete()) throw IllegalStateException("No se pudo limpiar el respaldo de preview.png.")
+                    if (!preview.renameTo(previewBackup)) throw IllegalStateException("No se pudo proteger texture/preview.png.")
+                    previewBackedUp = true
+                }
+                if (!outputTemp.renameTo(destination)) throw IllegalStateException("No se pudo guardar $filename.")
+                destinationCommitted = true
+                verifySavedPng(destination, width, height)
+                if (!isIcon) {
+                    if (!previewTemp.renameTo(preview)) throw IllegalStateException("No se pudo actualizar texture/preview.png.")
+                    previewCommitted = true
+                    verifySavedPng(preview, width, height)
+                }
+
                 val manifest = readManifest(project)
                 val settings = manifest.optJSONObject("packageImages") ?: JSONObject()
                 settings.put(modeKey, "custom").put(sourceNameKey, displayName)
                     .put(if (isIcon) "iconSourceWidth" else "demoSourceWidth", decoded.originalWidth)
                     .put(if (isIcon) "iconSourceHeight" else "demoSourceHeight", decoded.originalHeight)
-                    .put(if (isIcon) "iconWidth" else "demoWidth", width).put(if (isIcon) "iconHeight" else "demoHeight", height)
+                    .put(if (isIcon) "iconWidth" else "demoWidth", width)
+                    .put(if (isIcon) "iconHeight" else "demoHeight", height)
                     .put("updatedUtc", Instant.now().toString())
                 manifest.put("packageImages", settings).put("updatedUtc", Instant.now().toString())
                 File(project, "project.json").writeText(manifest.toString(2), Charsets.UTF_8)
+                if (backup.exists()) backup.delete()
+                if (previewBackup.exists()) previewBackup.delete()
                 openProject(project)
-                toast(if (isIcon) "Icono personalizado guardado correctamente." else "PIC1 personalizado guardado: recorte 1920 × 1080 px.")
+                toast(if (isIcon) "ICON0_PNG personalizado guardado correctamente." else "PIC1_PNG guardado y texture/preview.png sincronizado correctamente.")
             } catch (e: Exception) {
-                outputTemp.delete(); toast("No se pudo guardar la imagen del paquete: ${e.message}"); openProject(project)
+                if (destinationCommitted && destination.exists()) destination.delete()
+                if (destinationBackedUp && backup.exists()) backup.renameTo(destination)
+                if (!isIcon) {
+                    if (previewCommitted && preview.exists()) preview.delete()
+                    if (previewBackedUp && previewBackup.exists()) previewBackup.renameTo(preview)
+                }
+                outputTemp.delete(); previewTemp.delete()
+                toast("No se pudo guardar la imagen del paquete: ${e.message}")
+                openProject(project)
             } finally {
-                rendered.recycle(); decoded.bitmap.recycle(); sourceTemp.delete(); outputTemp.delete()
-                if (backup.exists() && destination.isFile) backup.delete()
+                rendered.recycle(); decoded.bitmap.recycle(); sourceTemp.delete(); outputTemp.delete(); previewTemp.delete()
+                if (destination.exists() && backup.exists()) backup.delete()
+                if (preview.exists() && previewBackup.exists()) previewBackup.delete()
             }
         }
     }
 
-    /** Ensures PIC1_PNG and ICON0_PNG exist; custom images are retained and auto modes track the home background. */
-    private fun ensureGp4MetadataImages(project: File) {
-        val homeCandidates = listOf(
-            File(project, "texture/background/homescreen.png"),
-            File(project, "texture/background/background_home.png")
-        )
-        val source = homeCandidates.firstOrNull { it.isFile }
-            ?: throw IllegalStateException("Configura primero el fondo del menú principal.")
+    private fun packageMetadataConfigured(project: File): Boolean {
         val settings = readManifest(project).optJSONObject("packageImages") ?: JSONObject()
-        val iconMode = settings.optString("iconMode", "auto")
-        val demoMode = settings.optString("demoMode", "home")
-
-        fun validateCustom(relativePath: String, width: Int, height: Int, label: String) {
+        fun configured(modeKey: String, relativePath: String, width: Int, height: Int): Boolean {
+            if (settings.optString(modeKey, "pending") != "custom") return false
             val file = File(project, relativePath)
-            if (!file.isFile) throw IllegalStateException("La imagen personalizada $label no existe: $relativePath")
+            if (!file.isFile || file.length() <= 0L) return false
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.absolutePath, bounds)
-            if (bounds.outWidth != width || bounds.outHeight != height) {
-                throw IllegalStateException("$label debe medir exactamente ${width} × ${height}px; actualmente mide ${bounds.outWidth} × ${bounds.outHeight}px.")
-            }
+            return bounds.outWidth == width && bounds.outHeight == height
         }
+        return configured("demoMode", "sce_sys/pic1.png", 1920, 1080) &&
+            configured("iconMode", "sce_sys/icon0.png", 512, 512)
+    }
 
-        fun generateFromHome(relativePath: String, width: Int, height: Int) {
-            val destination = File(project, relativePath)
-            val decoded = decodeGalleryBitmap(source, width, height)
-            try {
-                val rendered = renderThemeImage(decoded.bitmap, width, height, ImageFitMode.CENTER_CROP)
-                try {
-                    if (!destination.parentFile!!.exists() && !destination.parentFile!!.mkdirs())
-                        throw IllegalStateException("No se pudo crear ${destination.parentFile!!.path}.")
-                    val staged = File(destination.parentFile, ".${destination.name}.auto.tmp")
-                    val backup = File(destination.parentFile, ".${destination.name}.auto.backup.tmp")
-                    saveBitmapPng(rendered, staged)
-                    verifySavedPng(staged, width, height)
-                    if (backup.exists() && !backup.delete()) {
-                        staged.delete()
-                        throw IllegalStateException("No se pudo limpiar el respaldo de ${destination.name}.")
-                    }
-                    if (destination.exists() && !destination.renameTo(backup)) {
-                        staged.delete()
-                        throw IllegalStateException("No se pudo proteger ${destination.path}.")
-                    }
-                    if (!staged.renameTo(destination)) {
-                        if (backup.exists()) backup.renameTo(destination)
-                        staged.delete()
-                        throw IllegalStateException("No se pudo actualizar ${destination.path}.")
-                    }
-                    try {
-                        verifySavedPng(destination, width, height)
-                    } catch (e: Exception) {
-                        destination.delete()
-                        if (backup.exists()) backup.renameTo(destination)
-                        throw e
-                    }
-                    if (backup.exists()) backup.delete()
-                } finally {
-                    rendered.recycle()
+    /** Shows the requested blocking warning on every compile attempt with missing metadata images. */
+    private fun requirePackageMetadataConfigured(project: File): Boolean {
+        if (packageMetadataConfigured(project)) return true
+        dialogBuilder()
+            .setTitle("Aviso")
+            .setMessage("Compilación no iniciada. Por favor, configura PIC1_PNG e ICON0_PNG.")
+            .setPositiveButton("Entendido", null)
+            .show()
+        return false
+    }
+
+    /** Validates the two user-configured package images and keeps the internal PS4 preview synchronized. */
+    private fun ensureGp4MetadataImages(project: File) {
+        if (!packageMetadataConfigured(project)) {
+            throw IllegalStateException("Configura PIC1_PNG (1920 × 1080) e ICON0_PNG (512 × 512) desde el editor.")
+        }
+        val pic1 = File(project, "sce_sys/pic1.png")
+        val textureDir = File(project, "texture")
+        if (!textureDir.exists() && !textureDir.mkdirs())
+            throw IllegalStateException("No se pudo crear texture/.")
+        val preview = File(textureDir, "preview.png")
+        val staged = File(textureDir, ".preview.png.sync.tmp")
+        val backup = File(textureDir, ".preview.png.sync.backup.tmp")
+        try {
+            FileInputStream(pic1).use { input ->
+                FileOutputStream(staged, false).use { output ->
+                    input.copyTo(output)
+                    output.fd.sync()
                 }
-            } finally {
-                decoded.bitmap.recycle()
             }
+            verifySavedPng(staged, 1920, 1080)
+            if (backup.exists() && !backup.delete()) throw IllegalStateException("No se pudo limpiar el respaldo de preview.png.")
+            if (preview.exists() && !preview.renameTo(backup)) throw IllegalStateException("No se pudo proteger texture/preview.png.")
+            if (!staged.renameTo(preview)) {
+                if (backup.exists()) backup.renameTo(preview)
+                throw IllegalStateException("No se pudo sincronizar texture/preview.png con PIC1_PNG.")
+            }
+            verifySavedPng(preview, 1920, 1080)
+            if (backup.exists()) backup.delete()
+        } catch (e: Exception) {
+            staged.delete()
+            if (!preview.exists() && backup.exists()) backup.renameTo(preview)
+            throw e
+        } finally {
+            staged.delete()
+            if (preview.exists() && backup.exists()) backup.delete()
         }
-
-        if (demoMode == "custom") validateCustom("sce_sys/pic1.png", 1920, 1080, "PIC1_PNG")
-        else generateFromHome("sce_sys/pic1.png", 1920, 1080)
-
-        if (iconMode == "custom") validateCustom("sce_sys/icon0.png", 512, 512, "ICON0_PNG")
-        else generateFromHome("sce_sys/icon0.png", 512, 512)
     }
 
     /** Regenerates SFO first, then creates a GP4 manifest from the current theme files. */
     private fun generateGp4ForProject(project: File) {
+        if (!requirePackageMetadataConfigured(project)) return
         val sfoResult = regenerateParamSfo(project, showToast = false)
         if (!sfoResult.startsWith("OK|")) {
             toast("No se pudo preparar PARAM.SFO: ${sfoResult.removePrefix("ERROR|")}")
@@ -2606,6 +2809,7 @@ class MainActivity : Activity() {
 
     /** Builds the unencrypted/unsigned inner PFS image for the selected theme. */
     private fun buildInnerPfsForProject(project: File) {
+        if (!requirePackageMetadataConfigured(project)) return
         val sfoResult = regenerateParamSfo(project, showToast = false)
         if (!sfoResult.startsWith("OK|")) {
             toast("No se pudo preparar PARAM.SFO: ${sfoResult.removePrefix("ERROR|")}")
@@ -2631,6 +2835,7 @@ class MainActivity : Activity() {
 
     /** Builds the signed/encrypted outer-PFS intermediate for the active static theme. */
     private fun buildOuterPfsForProject(project: File) {
+        if (!requirePackageMetadataConfigured(project)) return
         val sfoResult = regenerateParamSfo(project, showToast = false)
         if (!sfoResult.startsWith("OK|")) {
             toast("No se pudo preparar PARAM.SFO: ${sfoResult.removePrefix("ERROR|")}")
@@ -2664,6 +2869,7 @@ class MainActivity : Activity() {
 
     /** Builds the outer PFS and exports the first complete debug/fPKG candidate. */
     private fun buildPkgCandidateForProject(project: File) {
+        if (!requirePackageMetadataConfigured(project)) return
         val paramSfo = File(project, "sce_sys/param.sfo")
         if (!paramSfo.isFile || paramSfo.length() == 0L) {
             toast("No se puede generar el PKG: primero genera PARAM.SFO.")
@@ -2858,7 +3064,7 @@ class MainActivity : Activity() {
         }, top(12))
         page.addView(sectionTitle("APARIENCIA"), top(22))
         page.addView(actionButton(tr("Idioma de la aplicación") + " · " + (supportedLanguages().firstOrNull { it.first == (preferences().getString(KEY_APP_LANGUAGE, "es") ?: "es") }?.second ?: "Español"), false) { showLanguagePicker() }, top(10))
-        page.addView(infoCard("Tema visual actual", "${palette().name}. Los cambios se guardan en el teléfono y no necesitan internet."), top(10))
+        page.addView(infoCard("Tema visual actual", "${tr(palette().name)}. ${tr("Los cambios se guardan en el teléfono y no necesitan internet.")}"), top(10))
         page.addView(actionButton("Cambiar combinación de colores", true) { showPalettePicker() }, top(12))
         page.addView(actionButton("Color principal personalizado", false) {
             showHexColorDialog("Color principal", KEY_CUSTOM_ACCENT, palette().accent)
@@ -2884,10 +3090,55 @@ class MainActivity : Activity() {
         if (hasBackground) {
             page.addView(actionButton("Quitar imagen de fondo", false) { clearBackground() }, top(10))
         }
+        page.addView(sectionTitle(tr("INFORMACIÓN Y CRÉDITOS")), top(24))
+        page.addView(actionButton(tr("Guía de uso"), false) { showUsageGuide() }, top(10))
+        page.addView(actionButton(tr("Acerca de PS4 Theme Studio"), true) { showAboutCredits() }, top(9))
         page.addView(sectionTitle("ALMACENAMIENTO"), top(24))
         page.addView(infoCard("Carpeta principal", themeStudioDir().absolutePath), top(10))
         page.addView(label("Proyectos: Theme Files/ · GP4: GP4 Theme Files/ · PKG: PKG Themes/ · Audio: VAG Files/VAG Music Theme/ (KVAG) y VAG Files/VAG Navigation/ (VAGp). Los archivos anteriores se copian sin borrar el original.", 12, palette().muted), top(18))
         setContentView(wrap(page))
+    }
+
+    private fun showUsageGuide() {
+        val message = """${tr("PS4 Theme Studio Mobile permite crear y preparar temas estáticos de PS4 directamente desde Android.")}
+
+${tr("1. Crea o abre un proyecto desde la pantalla principal.")}
+${tr("2. Configura PIC1_PNG e ICON0_PNG en el editor de imágenes. Puedes recortar, mover, ampliar y usar escalado entero para pixel art.")}
+${tr("3. Personaliza colores, iconos y recursos gráficos disponibles.")}
+${tr("4. En Audio, convierte música compatible a KVAG/ATRAC9 y sonidos de navegación a VAGp. La vista previa AT9 se decodifica localmente.")}
+${tr("5. Revisa el proyecto y genera GP4 o PKG. Mantén una copia de seguridad de tus archivos originales.")}
+
+${tr("La aplicación funciona sin conexión después de instalarse. La compatibilidad final del tema debe comprobarse en una PS4 compatible.")}"""
+        val view = TextView(this).apply { text = message; textSize = 14f; setTextColor(palette().text); setPadding(dp(18), dp(12), dp(18), dp(12)) }
+        val scroll = ScrollView(this).apply { addView(view) }
+        dialogBuilder().setTitle(tr("Guía de uso")).setView(scroll).setPositiveButton(tr("Cerrar"), null).show()
+    }
+
+    private fun showAboutCredits() {
+        val message = """PS4 Theme Studio Mobile
+${tr("Versión")}: $APP_VERSION
+
+${tr("Creador")}: Metal Sonic JH
+
+${tr("Descripción")}
+${tr("Herramienta Android offline para crear, personalizar y generar paquetes de temas estáticos de PS4. Proyecto independiente, no oficial y no afiliado, respaldado ni aprobado por Sony Interactive Entertainment.")}
+
+${tr("Créditos y componentes de terceros")}
+• LibAtrac9 — Alex Barney — licencia MIT (decodificador ATRAC9).
+• PS5 AT9 Converter — BlackBearReloaded — componentes y port del codificador sujetos a GPL-3.0-or-later.
+• Code on the Go / Android NDK / Android Gradle Plugin — herramientas de compilación.
+• Open-source contributors and upstream projects credited in THIRD_PARTY_NOTICES.md.
+
+${tr("Licencias")}
+${tr("Los componentes de terceros conservan sus autores y licencias. Consulta THIRD_PARTY_NOTICES.md y las licencias incluidas en el código fuente para los términos completos.")}
+
+${tr("Autoría")}
+${tr("PS4 Theme Studio Mobile y su integración Android son desarrollados por Metal Sonic JH. No se debe presentar el proyecto original como creación propia ni retirar sus avisos de autoría. Esta atribución no reemplaza ni modifica las licencias de terceros.")}
+
+GitHub: github.com/metal-sonic-jh/PS4-Theme-Studio-Mobile"""
+        val view = TextView(this).apply { text = message; textSize = 13f; setTextColor(palette().text); setPadding(dp(18), dp(12), dp(18), dp(12)) }
+        val scroll = ScrollView(this).apply { addView(view) }
+        dialogBuilder().setTitle(tr("Acerca de PS4 Theme Studio")).setView(scroll).setPositiveButton(tr("Cerrar"), null).show()
     }
 
     private fun showPalettePicker() {
@@ -2963,7 +3214,7 @@ class MainActivity : Activity() {
         val wallpaperWidth = 1080
         val wallpaperHeight = 2340
         val decoded = try { decodeGalleryBitmap(sourceTemp, wallpaperWidth, wallpaperHeight) } catch (e: Exception) { sourceTemp.delete(); throw e }
-        showImageCropDialog(decoded.bitmap, wallpaperWidth, wallpaperHeight, "Encuadrar fondo del teléfono", onCancel = { decoded.bitmap.recycle(); sourceTemp.delete() }) { cropped ->
+        showImageCropDialog(decoded.bitmap, wallpaperWidth, wallpaperHeight, "Encuadrar fondo del teléfono", onCancel = { decoded.bitmap.recycle(); sourceTemp.delete() }) { cropped, _ ->
             try {
                 saveBitmapPng(cropped, outputTemp)
                 verifySavedPng(outputTemp, wallpaperWidth, wallpaperHeight)
@@ -3192,7 +3443,7 @@ class MainActivity : Activity() {
         if (mode == AudioBrowserMode.AT9_IMPORT) {
             page.addView(infoCard(
                 "Nota sobre la vista previa ATRAC9",
-                "La selección e instalación funcionan aunque Android no incluya un decodificador ATRAC9. El botón de muestra intentará usar el reproductor del dispositivo."
+                "La vista previa utiliza el decodificador ATRAC9 nativo incluido en Theme Studio. No depende del códec multimedia del teléfono."
             ), top(7))
         }
         val search = EditText(this).apply {
@@ -3395,11 +3646,24 @@ class MainActivity : Activity() {
         Thread {
             var previewFile: File? = null
             try {
-                if (mode == AudioBrowserMode.KVAG_IMPORT || mode == AudioBrowserMode.VAGP_IMPORT) {
+                if (mode == AudioBrowserMode.KVAG_IMPORT || mode == AudioBrowserMode.VAGP_IMPORT || mode == AudioBrowserMode.AT9_IMPORT) {
                     val decodedPreview = File(cacheDir, "audio_preview_${System.currentTimeMillis()}.wav")
                     previewFile = decodedPreview
-                    if (mode == AudioBrowserMode.KVAG_IMPORT) AudioPreviewDecoder.kvagToWave(file, decodedPreview)
-                    else AudioPreviewDecoder.vagpToWave(file, decodedPreview)
+                    when (mode) {
+                        AudioBrowserMode.KVAG_IMPORT -> AudioPreviewDecoder.kvagToWave(file, decodedPreview)
+                        AudioBrowserMode.VAGP_IMPORT -> AudioPreviewDecoder.vagpToWave(file, decodedPreview)
+                        AudioBrowserMode.AT9_IMPORT -> {
+                            val result = NativeAudioEngine.decodeAt9File(
+                                file.absolutePath,
+                                decodedPreview.absolutePath,
+                                12
+                            )
+                            if (!result.startsWith("OK|")) {
+                                throw IllegalStateException(result.removePrefix("ERROR|"))
+                            }
+                        }
+                        else -> Unit
+                    }
                 }
                 val source = previewFile ?: file
                 runOnUiThread {
@@ -3417,26 +3681,28 @@ class MainActivity : Activity() {
                             stopAudioPreview()
                             audioPreviewStatus?.text = tr("Vista previa terminada")
                         }
-                        player.setOnErrorListener { _, _, _ ->
+                        player.setOnErrorListener { _, what, extra ->
                             stopAudioPreview()
                             audioPreviewStatus?.text = tr("Android no pudo reproducir este formato en este dispositivo.")
-                            toast(if (mode == AudioBrowserMode.AT9_IMPORT) "Android no dispone de un decodificador ATRAC9 compatible." else "No se pudo reproducir la muestra de audio.")
+                            toast("No se pudo reproducir la muestra de audio.")
                             true
                         }
                         player.setDataSource(source.absolutePath)
                         player.prepareAsync()
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
                         previewFile?.delete()
+                        val detail = e.message?.take(160) ?: e.javaClass.simpleName
                         audioPreviewStatus?.text = tr("No se pudo preparar la vista previa.")
-                        toast(if (mode == AudioBrowserMode.AT9_IMPORT) "Android no dispone de un decodificador ATRAC9 compatible." else "No se pudo preparar la muestra de audio.")
+                        toast("No se pudo preparar la muestra: $detail")
                     }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 previewFile?.delete()
                 runOnUiThread {
                     if (token == audioPreviewGeneration) {
+                        val detail = e.message?.take(160) ?: e.javaClass.simpleName
                         audioPreviewStatus?.text = tr("No se pudo preparar la vista previa.")
-                        toast("No se pudo generar una muestra de este archivo.")
+                        toast("No se pudo generar la muestra: $detail")
                     }
                 }
             }
@@ -3526,7 +3792,6 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     progress.dismiss()
                     openProject(project)
-                    val archiveNote = navigationArchive?.let { " Copia archivada en VAG Files/VAG Navigation/${it.name}." } ?: ""
                     toast("Audio instalado correctamente.")
                 }
             } catch (e: Exception) {
@@ -3725,9 +3990,9 @@ class MainActivity : Activity() {
                     progress.dismiss()
                     showNavigationAudioConverter()
                     val summary = buildString {
-                        append("Convertidos: ${created.size} de ${items.size}.")
+                        append("${tr("Convertidos:")} ${created.size} / ${items.size}.")
                         if (created.isNotEmpty()) append("\n\n").append(created.joinToString("\n") { it.name })
-                        if (failures.isNotEmpty()) append("\n\nNo convertidos:\n").append(failures.joinToString("\n"))
+                        if (failures.isNotEmpty()) append("\n\n${tr("No convertidos:")}\n").append(failures.joinToString("\n"))
                     }
                     dialogBuilder().setTitle("Conversión terminada")
                         .setMessage(summary).setPositiveButton("Aceptar", null).show()
@@ -4169,7 +4434,7 @@ class MainActivity : Activity() {
             slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     update(progress)
-                    channelLabel.text = "$title: $progress"
+                    channelLabel.text = "${tr(title)}: $progress"
                     refreshPreview()
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit

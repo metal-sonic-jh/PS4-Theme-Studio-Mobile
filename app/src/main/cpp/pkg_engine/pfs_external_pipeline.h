@@ -27,8 +27,8 @@ PfsExternalBuildResult build_signed_encrypted_outer_pfs_image_from_file(
     const std::string& input_pfsc_path,
     const crypto::Key256& ekpfs);
 
-// Development-only unencrypted outer-PFS pipeline retained for byte-layout
-// tests and diagnostics. It does not produce an installable image.
+// Test-only unencrypted outer-PFS pipeline retained for byte-layout regression
+// tests. It does not produce an installable image and is not linked into the app.
 PfsExternalBuildResult build_outer_pfs_image_from_file(
     const std::string& output_path,
     const std::string& input_pfsc_path);

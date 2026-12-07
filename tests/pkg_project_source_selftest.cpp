@@ -240,9 +240,10 @@ int main() {
         const fs::path no_bg = base / "no_bg";
         make_fixture(no_bg);
         fs::remove(no_bg / "texture/background/background_home.png");
+        fs::remove(no_bg / "texture/background/background_functions.png");
         report = inspect_theme_project_source(no_bg.string());
-        expect(!report.valid && report.error.find("inicio") != std::string::npos,
-               "missing home background rejected");
+        expect(report.valid && report.semantic_validation_passed,
+               "both system backgrounds are optional when PIC1_PNG and ICON0_PNG are present");
 
         const fs::path bad_function_icon = base / "bad_function_icon";
         make_fixture(bad_function_icon);

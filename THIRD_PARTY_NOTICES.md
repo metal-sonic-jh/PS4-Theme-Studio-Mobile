@@ -1,5 +1,7 @@
 # Third-party software, references and asset provenance
 
+See also [CREDITS.md](CREDITS.md) for maintainer credits and a concise attribution summary.
+
 This file distinguishes code that is actually incorporated from projects consulted as technical references. A reference is not automatically a code dependency.
 
 ## Incorporated / ported components
@@ -22,3 +24,7 @@ This file distinguishes code that is actually incorporated from projects consult
 ## Project-wide license status
 
 No blanket license is assigned here to all original Theme Studio source. The repository contains independently developed project code alongside at least one GPL-3.0-or-later port and MIT-derived tables. The copyright/licensing authority for all original contributions and recovered legacy UI assets has not been proven by this archive alone. Do not add a root-level GPL/MIT license claiming every file is covered without authorization from all relevant rightsholders. Preserve file-level notices and the licenses listed above.
+
+## LibAtrac9 decoder
+
+The native ATRAC9 decoder in `app/src/main/cpp/atrac9_decoder/` is derived from LibAtrac9 by Alex Barney, Copyright (c) 2018, under the MIT License. The complete license text is included as `LICENSE-LibAtrac9.txt` in that directory.

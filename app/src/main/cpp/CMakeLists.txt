@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(themeaudio LANGUAGES CXX)
+project(themeaudio LANGUAGES C CXX)
 
 # COTG C++ Engine currently injects "-L. -lc++" into the global linker
 # flags. On Android this creates an invalid DT_NEEDED entry for libc++.so
@@ -19,7 +19,27 @@ foreach(_cotg_linker_flag_var IN ITEMS
 endforeach()
 
 
+
+# LibAtrac9 C decoder (MIT), used for offline .at9 preview.
+set(ATRAC9_DECODER_SOURCES
+    atrac9_decoder/band_extension.c
+    atrac9_decoder/bit_allocation.c
+    atrac9_decoder/bit_reader.c
+    atrac9_decoder/decinit.c
+    atrac9_decoder/decoder.c
+    atrac9_decoder/huffCodes.c
+    atrac9_decoder/imdct.c
+    atrac9_decoder/libatrac9.c
+    atrac9_decoder/quantization.c
+    atrac9_decoder/scale_factors.c
+    atrac9_decoder/tables.c
+    atrac9_decoder/unpack.c
+    atrac9_decoder/utility.c
+)
+
 add_library(themeaudio SHARED
+    src/atrac9_decoder_jni.cpp
+    ${ATRAC9_DECODER_SOURCES}
     src/themeaudio_jni.cpp
     src/kvag_decoder.cpp
     at9/at9_encoder.cpp
@@ -30,6 +50,7 @@ add_library(themeaudio SHARED
 target_include_directories(themeaudio PRIVATE
     include
     at9
+    atrac9_decoder
 )
 
 target_compile_features(themeaudio PRIVATE cxx_std_17)

@@ -248,15 +248,10 @@ Java_com_ps4theme_studio_NativePkgEngine_nativeBuildPkgCandidate(
         if (!write_pkg_without_overwrite(output, candidate, &write_error))
             return to_java(env, "ERROR|" + write_error);
 
-        std::string result = "OK|DEBUG_CANDIDATE|BYTES=" + std::to_string(candidate.size()) +
-            "|PFS_OFFSET=" + std::to_string(report.pfs_offset) +
-            "|PFS_BYTES=" + std::to_string(report.pfs_bytes) +
-            "|DIGEST_PASS=" + std::to_string(report.pipeline.digest_checks_passed) +
-            "|DIGEST_FAIL=" + std::to_string(report.pipeline.digest_checks_failed) +
-            "|DIGEST_SKIP=" + std::to_string(report.pipeline.digest_checks_skipped) +
-            "|HEADER_REPRODUCED=" +
-                (report.pipeline.header_signature_verification_passed ? "YES" : "NO") +
-            "|OUTPUT=" + output;
+        // Keep the JNI success contract compact; detailed digest counters are
+        // internal verification data and are not part of the Android UI API.
+        const std::string result = "OK|PKG_BUILT|BYTES=" +
+            std::to_string(candidate.size()) + "|OUTPUT=" + output;
         return to_java(env, result);
     } catch (const std::exception& e) {
         return to_java(env, std::string("ERROR|") + e.what());

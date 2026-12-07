@@ -1,4 +1,4 @@
-# PS4 Theme Studio Mobile 1.00
+# PS4 Theme Studio Mobile 1.02
 
 **Crea temas estáticos para PlayStation 4 directamente desde Android y genera el archivo PKG en el propio dispositivo.** No requiere un PC para el flujo de creación previsto.
 **English documentation:** [README_EN.md](README_EN.md) · [Build instructions (English)](BUILDING_EN.md)
@@ -10,6 +10,7 @@ PS4 Theme Studio Mobile reúne un editor de temas, administración de proyectos,
 
 - Creación y edición de proyectos de temas estáticos de PS4.
 - Importación y organización de fondos, iconos y recursos del tema.
+- Escalado de pixel art mediante vecino más cercano, sin interpolación borrosa.
 - Generación de la estructura de tema y del paquete PKG desde Android.
 - Herramientas de audio con perfiles separados: KVAG para música y VAGp para sonidos de navegación; conversión ATRAC9 disponible mediante el motor correspondiente.
 - Vista previa del tema dentro de la aplicación.
@@ -17,18 +18,21 @@ PS4 Theme Studio Mobile reúne un editor de temas, administración de proyectos,
 
 ## Estado y alcance
 
-Versión de proyecto: **1.00** (`versionCode` 16). El alcance actual es la creación de **temas estáticos**. La investigación de temas dinámicos, vídeo, GIF y overlays cinematográficos está pausada y no se anuncia como función disponible.
+Versión de proyecto: **1.02** (`versionCode` 18). El alcance actual es la creación de **temas estáticos**. La investigación de temas dinámicos, vídeo, GIF y overlays cinematográficos está pausada y no se anuncia como función disponible.
 
-La compilación de la versión 1.00 se ha verificado en AndroidIDE con un NDK ARM64. Las rutas del SDK, NDK, compilador Clang y sysroot varían según el dispositivo y el sistema anfitrión; consulta [BUILDING_ES.md](BUILDING_ES.md) para detectar y configurar sus ubicaciones. La existencia de código de generación PKG no equivale por sí sola a certificación oficial de Sony: prueba los paquetes generados en un entorno compatible y conserva copias de seguridad.
+La versión 1.02 integra el decodificador LibAtrac9 (MIT) para generar vistas previas WAV desde archivos ATRAC9, corrige el manejo de frames variables y mejora los recortadores, el escalado pixel-art y la protección de memoria al importar imágenes. Consulta [RELEASE_1.02_ES.md](RELEASE_1.02_ES.md). Las rutas del SDK, NDK, compilador Clang y sysroot varían según el dispositivo y el sistema anfitrión; consulta [BUILDING_ES.md](BUILDING_ES.md). La existencia de código de generación PKG no equivale por sí sola a certificación oficial de Sony: prueba los paquetes generados en un entorno compatible y conserva copias de seguridad.
 
 ## Compilar
 
 Consulta **[BUILDING_ES.md](BUILDING_ES.md)** para herramientas, configuración del SDK/NDK y pasos completos. En resumen, desde la raíz del proyecto, configura las rutas reales de tu instalación, localiza `clang++` y su sysroot dentro del NDK y exporta `CXX` y `SYS` antes de ejecutar:
 
 ```bash
-chmod +x gradlew
-./gradlew --no-daemon assembleDebug
+export GRADLE_USER_HOME="$HOME/.gradle"
+bash gradlew --stop
+bash gradlew --no-daemon --project-cache-dir "$HOME/.gradle/project-cache-ps4-theme-studio-1.02" assembleDebug
 ```
+
+En AndroidIDE, estas rutas privadas evitan que Gradle intente escribir su caché dentro de `/storage/emulated/0/Download`. Si aparece `I/O error` en `.gradle/.../executionHistory.bin`, usa este procedimiento y consulta la sección de solución de problemas de la guía de compilación.
 
 APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 

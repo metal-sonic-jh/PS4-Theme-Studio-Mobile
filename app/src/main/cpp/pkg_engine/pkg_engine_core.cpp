@@ -449,37 +449,26 @@ bool pfs_is_special_pkg_entry(const fs::path& rel) {
            numbered("pic1_", ".png") || numbered("pic1_", ".dds");
 }
 
-// A static PS4 theme also needs texture/preview.png inside the inner PFS.
-// If the editor has not supplied a dedicated preview, reuse the home background
-// as a deterministic fallback. Existing previews are preserved unchanged.
+// PIC1_PNG is the canonical demonstration image. Keep texture/preview.png in
+// sync for the internal theme PFS, even when an older project contains a stale preview.
 void ensure_theme_preview(const fs::path& root) {
+    const fs::path source = root / "sce_sys" / "pic1.png";
     const fs::path preview = root / "texture" / "preview.png";
-    if (fs::is_regular_file(preview)) {
-        std::ifstream in(preview, std::ios::binary);
-        std::array<uint8_t, 8> sig{};
-        in.read(reinterpret_cast<char*>(sig.data()), static_cast<std::streamsize>(sig.size()));
-        static constexpr std::array<uint8_t, 8> png_sig = {137, 80, 78, 71, 13, 10, 26, 10};
-        if (in.gcount() != static_cast<std::streamsize>(sig.size()) || sig != png_sig)
-            throw std::runtime_error("texture/preview.png existe, pero no es un PNG válido.");
-        return;
-    }
-
-    fs::path source = root / "texture" / "background" / "background_home.png";
     if (!fs::is_regular_file(source))
-        source = root / "texture" / "background" / "homescreen.png";
-    if (!fs::is_regular_file(source))
-        throw std::runtime_error("No se puede crear texture/preview.png: falta el fondo de inicio.");
+        throw std::runtime_error("No se puede crear texture/preview.png: falta sce_sys/pic1.png (PIC1_PNG).");
 
     std::ifstream in(source, std::ios::binary);
     std::array<uint8_t, 8> sig{};
     in.read(reinterpret_cast<char*>(sig.data()), static_cast<std::streamsize>(sig.size()));
     static constexpr std::array<uint8_t, 8> png_sig = {137, 80, 78, 71, 13, 10, 26, 10};
     if (in.gcount() != static_cast<std::streamsize>(sig.size()) || sig != png_sig)
-        throw std::runtime_error("El fondo de inicio no es un PNG válido; no se puede usar como preview.");
+        throw std::runtime_error("sce_sys/pic1.png no es un PNG válido; no se puede sincronizar preview.png.");
 
     std::error_code ec;
-    fs::copy_file(source, preview, fs::copy_options::none, ec);
-    if (ec) throw std::runtime_error("No se pudo crear texture/preview.png: " + ec.message());
+    fs::create_directories(preview.parent_path(), ec);
+    if (ec) throw std::runtime_error("No se pudo preparar texture/: " + ec.message());
+    fs::copy_file(source, preview, fs::copy_options::overwrite_existing, ec);
+    if (ec) throw std::runtime_error("No se pudo sincronizar texture/preview.png con PIC1_PNG: " + ec.message());
 }
 
 bool pfs_excluded_path(const fs::path& rel) {
@@ -672,15 +661,6 @@ std::vector<uint8_t> build_theme_inner_pfs_image(const fs::path& root) {
     if (home_music_enabled && !fs::is_directory(root / "sound"))
         throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
     validate_theme_sfo(root, "");
-
-    const fs::path home_a = root / "texture/background/background_home.png";
-    const fs::path home_b = root / "texture/background/homescreen.png";
-    const fs::path function_a = root / "texture/background/background_functions.png";
-    const fs::path function_b = root / "texture/background/functionscreen.png";
-    if (!fs::is_regular_file(home_a) && !fs::is_regular_file(home_b))
-        throw std::runtime_error("Falta el fondo de inicio (background_home.png o homescreen.png).");
-    if (!fs::is_regular_file(function_a) && !fs::is_regular_file(function_b))
-        throw std::runtime_error("Falta el fondo de funciones (background_functions.png o functionscreen.png).");
 
     PfsNativeDir root_dir;
     std::vector<PfsNativeFile> files;
@@ -1133,17 +1113,6 @@ std::string generate_theme_gp4(const std::string& root_arg,
         if (home_music_enabled && !fs::is_directory(root / "sound"))
             throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
         validate_theme_sfo(root, content_id);
-
-        // Both system backgrounds are mandatory. Accept either editable source
-        // names or already-canonical PS4 target names.
-        const fs::path home_source = root / "texture" / "background" / "background_home.png";
-        const fs::path functions_source = root / "texture" / "background" / "background_functions.png";
-        const fs::path home_target = root / "texture" / "background" / "homescreen.png";
-        const fs::path functions_target = root / "texture" / "background" / "functionscreen.png";
-        if (!fs::is_regular_file(home_source) && !fs::is_regular_file(home_target))
-            throw std::runtime_error("Falta el fondo de inicio: agrega texture/background/background_home.png (o homescreen.png).");
-        if (!fs::is_regular_file(functions_source) && !fs::is_regular_file(functions_target))
-            throw std::runtime_error("Falta el fondo de funciones: agrega texture/background/background_functions.png (o functionscreen.png).");
 
         std::vector<fs::path> files;
         DirNode dirs;

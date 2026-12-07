@@ -7,7 +7,7 @@ TARGET="${TARGET:-aarch64-unknown-linux-android24}"
 OUT_DIR="${OUT_DIR:-${TMPDIR:-${HOME:-/data/local/tmp}}/pkg_real_theme_project_q27}"
 THEME_ROOT="${THEME_ROOT:-}"
 OUTER_PFS="${OUTER_PFS:-}"
-OUTPUT_PKG="${OUTPUT_PKG:-$THEME_ROOT/GP4/REAL_PROJECT_DEBUG_CANDIDATE.pkg}"
+OUTPUT_PKG="${OUTPUT_PKG:-$THEME_ROOT/GP4/REAL_PROJECT_FPKG_TEST.pkg}"
 if [[ -z "$THEME_ROOT" || -z "$OUTER_PFS" ]]; then
   echo "Set THEME_ROOT and OUTER_PFS to the real project and outer PFS paths." >&2
   exit 2

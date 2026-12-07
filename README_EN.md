@@ -1,4 +1,4 @@
-# PS4 Theme Studio Mobile 1.00
+# PS4 Theme Studio Mobile 1.02
 
 **Create static PlayStation 4 themes directly on Android and build the theme PKG on the device itself.** A PC is not required for the intended creation workflow.
 
@@ -8,6 +8,7 @@ PS4 Theme Studio Mobile brings together a theme editor, project management, visu
 
 - Create and edit static PS4 theme projects.
 - Import and organize backgrounds, icons and theme assets.
+- Scale pixel art with nearest-neighbour filtering, avoiding blurry interpolation.
 - Generate the PS4 theme directory structure and PKG package on Android.
 - Audio tools with separate profiles: KVAG for music and VAGp for navigation sounds; ATRAC9 conversion is available through its corresponding engine.
 - In-app theme preview.
@@ -17,18 +18,21 @@ PS4 Theme Studio Mobile brings together a theme editor, project management, visu
 
 ## Project status and scope
 
-Project version: **1.00** (`versionCode` 16). The current scope is **static themes**. Research into dynamic themes, video, GIFs and cinematic overlays is paused; these are not advertised as available features.
+Project version: **1.02** (`versionCode` 18). The current scope is **static themes**. Research into dynamic themes, video, GIFs and cinematic overlays is paused; these are not advertised as available features.
 
-The base 1.00 build was successfully verified in AndroidIDE using an ARM64 NDK. This source revision adds library refresh controls and completes interface translations; its APK must be rebuilt and tested before distribution. SDK, NDK, Clang compiler and sysroot paths vary by device and host operating system; see [BUILDING_EN.md](BUILDING_EN.md) for instructions on locating and configuring them. The presence of a PKG-generation engine does not imply official Sony certification. Test generated packages in a compatible environment and keep backups.
+Version 1.02 integrates the LibAtrac9 (MIT) decoder to create WAV previews from ATRAC9 files, fixes variable-size frame handling, and improves image cropping, pixel-art scaling and memory protection. See [RELEASE_1.02_ES.md](RELEASE_1.02_ES.md). SDK, NDK, Clang compiler and sysroot paths vary by device and host operating system; see [BUILDING_EN.md](BUILDING_EN.md) for setup instructions. The presence of a PKG-generation engine does not imply official Sony certification. Test generated packages in a compatible environment and keep backups.
 
 ## Build
 
 See **[BUILDING_EN.md](BUILDING_EN.md)** for the required tools, SDK/NDK configuration and complete build steps. In short, from the project root, configure the actual paths for your installation, locate `clang++` and its sysroot inside the NDK, and export `CXX` and `SYS` before running:
 
 ```bash
-chmod +x gradlew
-./gradlew --no-daemon assembleDebug
+export GRADLE_USER_HOME="$HOME/.gradle"
+bash gradlew --stop
+bash gradlew --no-daemon --project-cache-dir "$HOME/.gradle/project-cache-ps4-theme-studio-1.02" assembleDebug
 ```
+
+In AndroidIDE, these private-storage paths prevent Gradle from writing its cache inside `/storage/emulated/0/Download`. If you see `I/O error` in `.gradle/.../executionHistory.bin`, use this procedure and see the troubleshooting section in the build guide.
 
 Debug APK: `app/build/outputs/apk/debug/app-debug.apk`.
 

@@ -33,3 +33,7 @@ Thumbs.db
 # Claves de firma privadas
 *.jks
 *.keystore
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]

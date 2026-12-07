@@ -34,10 +34,17 @@ public final class NativeAudioEngine {
     public static String convertKvagFile(String inputPath, String outputPath,
                                          int bitrateKbps, boolean loop) {
         if (!LOADED) {
-            return "ERROR|El motor nativo themeaudio no está instalado. Compila audio-engine con el complemento NDK de Code on the Go e instala libthemeaudio.so en jniLibs/arm64-v8a/.";
+            return "ERROR|El motor nativo themeaudio no está instalado. Vuelve a compilar el proyecto desde su raíz con Gradle; la tarea buildThemeAudioNative genera libthemeaudio.so para arm64-v8a.";
         }
         return nativeConvertKvagFile(inputPath, outputPath, bitrateKbps, loop);
     }
+
+    public static String decodeAt9File(String inputPath, String outputPath, int previewSeconds) {
+        if (!LOADED) return "ERROR|El motor nativo ATRAC9 no está disponible.";
+        return nativeDecodeAt9File(inputPath, outputPath, previewSeconds);
+    }
+
+    private static native String nativeDecodeAt9File(String inputPath, String outputPath, int previewSeconds);
 
     private static native String nativeConvertKvagFile(String inputPath, String outputPath,
                                                         int bitrateKbps, boolean loop);

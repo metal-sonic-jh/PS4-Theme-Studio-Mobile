@@ -57,14 +57,6 @@ void require_file(const fs::path& root, const std::string& relative,
         throw std::runtime_error(message);
 }
 
-bool exists_any(const fs::path& root, const char* a, const char* b) {
-    std::error_code ec;
-    const bool first = fs::is_regular_file(root / a, ec) && !ec;
-    ec.clear();
-    const bool second = fs::is_regular_file(root / b, ec) && !ec;
-    return first || second;
-}
-
 void validate_nonempty(const fs::path& path, const std::string& message) {
     std::error_code ec;
     const auto size = fs::file_size(path, ec);
@@ -101,13 +93,6 @@ ProjectSourceReport inspect_theme_project_source(const std::string& theme_root) 
             themepkg::semantic::home_bgm_enabled_from_project(root.string());
         if (home_music_enabled && !fs::is_directory(root / "sound"))
             throw std::runtime_error("homebgm-enable está activado, pero falta la carpeta sound/.");
-        if (!exists_any(root, "texture/background/background_home.png",
-                        "texture/background/homescreen.png"))
-            throw std::runtime_error("Falta el fondo de inicio (background_home.png o homescreen.png).");
-        if (!exists_any(root, "texture/background/background_functions.png",
-                        "texture/background/functionscreen.png"))
-            throw std::runtime_error("Falta el fondo de funciones (background_functions.png o functionscreen.png).");
-
         std::set<std::string> seen;
         for (fs::recursive_directory_iterator it(root, fs::directory_options::none, ec), end;
              it != end; it.increment(ec)) {

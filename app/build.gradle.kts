@@ -10,8 +10,8 @@ android {
         applicationId = "com.ps4theme.studio"
         minSdk = 30
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.01"
+        versionCode = 18
+        versionName = "1.02"
     }
 
     compileOptions {
@@ -21,8 +21,21 @@ android {
 }
 
 
+// Rebuild the native audio library, including the offline LibAtrac9 decoder, before APK packaging.
+val buildThemeAudioNative = tasks.register<Exec>("buildThemeAudioNative") {
+    val script = rootProject.file("tests/build_themeaudio_atrac9_android.sh")
+    val nativeSources = rootProject.fileTree("app/src/main/cpp") {
+        include("**/*.c", "**/*.cpp", "**/*.h", "CMakeLists.txt")
+    }
+    inputs.file(script)
+    inputs.files(nativeSources)
+    outputs.file(rootProject.file("app/src/main/jniLibs/arm64-v8a/libthemeaudio.so"))
+    outputs.upToDateWhen { false }
+    workingDir(rootProject.projectDir)
+    commandLine("bash", script.absolutePath)
+}
+
 // Rebuild the package-engine JNI library from the patched sources before APK packaging.
-// The existing native audio converter remains a separate, unchanged shared library.
 val buildThemePkgNativeQ27 = tasks.register<Exec>("buildThemePkgNativeQ27") {
     val script = rootProject.file("tests/build_themepkg_q27_android.sh")
     val nativeSources = rootProject.fileTree("app/src/main/cpp/pkg_engine") {
@@ -52,5 +65,5 @@ val buildThemeVagNative = tasks.register<Exec>("buildThemeVagNative") {
 }
 
 tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(buildThemePkgNativeQ27, buildThemeVagNative)
+    dependsOn(buildThemeAudioNative, buildThemePkgNativeQ27, buildThemeVagNative)
 }
